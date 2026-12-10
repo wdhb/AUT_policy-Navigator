@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Law 285/2014 · قانون التعليم العالي رقم 285</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#0F172A;--secondary:#334155;--accent:#0369A1;--accent-soft:#E0F2FE;
+  --bg:#F8FAFC;--fg:#020617;--card:#FFFFFF;--muted:#EEF2F6;--muted-fg:#475569;
+  --border:#E2E8F0;--danger:#B91C1C;--danger-soft:#FEE2E2;--warn:#B45309;--warn-soft:#FEF3C7;
+  --ok:#047857;--radius:10px;--shadow:0 1px 2px rgba(15,23,42,.06),0 1px 3px rgba(15,23,42,.08);
+  --side:300px;
+  --font-lat:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-ar:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;
+}
+[data-theme="dark"]{
+  --primary:#E2E8F0;--secondary:#CBD5E1;--accent:#38BDF8;--accent-soft:#0C2A3D;
+  --bg:#0B1120;--fg:#F1F5F9;--card:#111827;--muted:#1E293B;--muted-fg:#94A3B8;
+  --border:#1F2A3C;--danger:#F87171;--danger-soft:#3B1212;--warn:#FBBF24;--warn-soft:#3A2A08;
+  --ok:#34D399;--shadow:0 1px 2px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:var(--font-lat);background:var(--bg);color:var(--fg);font-size:16px;line-height:1.6}
+html[lang="ar"] body{font-family:var(--font-ar);line-height:1.8}
+.ar,[lang="ar"]{font-family:var(--font-ar)}
+.en-alt[lang="en"]{font-family:var(--font-lat)}
+a{color:var(--accent)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+[dir="rtl"] svg.flip{transform:scaleX(-1)}
+
+.app{display:grid;grid-template-columns:var(--side) 1fr;grid-template-rows:auto 1fr;height:100vh}
+header.top{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:10px 20px;background:var(--card);border-bottom:1px solid var(--border);position:relative;z-index:5}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand .logo{width:36px;height:36px;border-radius:9px;background:var(--primary);color:var(--card);display:grid;place-items:center;font-weight:700;font-size:13px;font-family:var(--font-lat)}
+.brand h1{font-size:16px;margin:0;line-height:1.25;white-space:nowrap}
+.brand small{display:block;color:var(--muted-fg);font-size:12.5px;font-weight:400}
+.search{flex:1;max-width:540px;position:relative;margin-inline-start:auto}
+.search input{width:100%;padding:10px 12px;padding-inline-start:38px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg);font-size:15px}
+.search input:focus{outline:2px solid var(--accent);border-color:transparent}
+.search svg{position:absolute;inset-inline-start:12px;top:50%;transform:translateY(-50%);color:var(--muted-fg)}
+.search kbd{position:absolute;inset-inline-end:10px;top:50%;transform:translateY(-50%);font-size:12px;border:1px solid var(--border);border-radius:5px;padding:1px 6px;color:var(--muted-fg);background:var(--card)}
+.iconbtn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid var(--border);background:var(--card);border-radius:var(--radius);transition:background .2s}
+.iconbtn:hover{background:var(--muted)}
+.menu-btn{display:none}
+.langsw{display:inline-flex;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;background:var(--card);flex:none}
+.langsw button{border:0;background:none;padding:0 14px;height:38px;font-size:14px;font-weight:700;color:var(--muted-fg);min-width:52px}
+.langsw button[aria-pressed="true"]{background:var(--primary);color:var(--card)}
+.langsw button:last-child{font-family:var(--font-ar)}
+
+nav.side{background:var(--card);border-inline-end:1px solid var(--border);overflow-y:auto;padding:14px 10px 40px}
+.navsec{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted-fg);padding:12px 10px 6px;font-weight:700}
+html[lang="ar"] .navsec,html[lang="ar"] h3.sec,html[lang="ar"] .aside-card h5,html[lang="ar"] .tbl th{letter-spacing:0;font-size:13px}
+.navlink{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:0;background:none;border-radius:8px;text-align:start;font-size:14.5px;transition:background .15s}
+.navlink:hover{background:var(--muted)}
+.navlink[aria-current="page"]{background:var(--accent-soft);color:var(--accent);font-weight:700}
+.tree details{margin:1px 0}
+.tree summary{list-style:none;display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:14px;font-weight:700}
+.tree summary::-webkit-details-marker{display:none}
+.tree summary:hover{background:var(--muted)}
+.tree summary .chev{transition:transform .2s;margin-top:4px;width:14px;height:14px}
+[dir="rtl"] .tree summary .chev{transform:scaleX(-1)}
+.tree details[open]>summary .chev{transform:rotate(90deg)}
+.tree .part-no{color:var(--accent);font-size:12px;display:block;font-weight:700}
+.tree .ch{font-size:12.5px;color:var(--muted-fg);padding:6px 10px 2px;padding-inline-start:32px;font-weight:700}
+.tree .art{display:flex;gap:8px;width:100%;border:0;background:none;text-align:start;padding:6px 10px;padding-inline-start:32px;border-radius:7px;font-size:13.5px;color:var(--secondary)}
+.tree .art:hover{background:var(--muted);color:var(--fg)}
+.tree .art.active{background:var(--accent-soft);color:var(--accent);font-weight:700}
+.tree .art b{min-width:26px;color:var(--muted-fg);font-weight:700}
+.tree .art.active b{color:var(--accent)}
+
+main{overflow-y:auto;padding:28px clamp(16px,3vw,40px) 80px}
+.wrap{max-width:1180px;margin:0 auto}
+.view{display:none}.view.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+h2.title{font-size:26px;margin:0 0 4px}
+p.lead{color:var(--muted-fg);margin:0 0 24px;max-width:780px}
+h3.sec{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted-fg);margin:32px 0 12px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+.grid{display:grid;gap:14px}
+.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
+@media (max-width:1100px){.g4{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:640px){.g4,.g2{grid-template-columns:1fr}}
+
+.hero{padding:26px;display:grid;grid-template-columns:1.4fr 1fr;gap:24px;background:var(--primary);color:var(--card);border:0}
+[data-theme="dark"] .hero{background:#13203A;color:var(--fg)}
+.hero h2{margin:0 0 6px;font-size:28px;line-height:1.3}
+.hero .alt{font-size:17px;opacity:.85;margin-bottom:12px}
+.hero p{margin:0;opacity:.85;font-size:15px}
+.hero .meta{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hero .m{background:rgba(255,255,255,.08);border-radius:9px;padding:12px}
+.hero .m b{display:block;font-size:24px;font-family:var(--font-lat)}
+.hero .m span{font-size:13px;opacity:.85}
+@media (max-width:860px){.hero{grid-template-columns:1fr}}
+
+.task{padding:16px;display:flex;flex-direction:column;gap:8px;text-align:start;border:1px solid var(--border);background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);transition:border-color .2s,transform .2s}
+.task:hover{border-color:var(--accent);transform:translateY(-2px)}
+.task .ic{width:38px;height:38px;border-radius:9px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
+.task h4{margin:0;font-size:15.5px}
+.task p{margin:0;font-size:13.5px;color:var(--muted-fg)}
+.task .arts{font-size:12.5px;color:var(--accent);font-weight:700;margin-top:auto}
+
+.partrow{display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s}
+.partrow:last-child{border-bottom:0}
+.partrow:hover{background:var(--muted)}
+.partrow .no{font-size:12px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:7px;text-align:center;padding:6px 0}
+.partrow h4{margin:0;font-size:15px}
+.partrow .alt{font-size:13.5px;color:var(--muted-fg)}
+.partrow .rng{font-size:13px;color:var(--muted-fg);white-space:nowrap;text-align:end}
+.bar{height:6px;background:var(--muted);border-radius:4px;overflow:hidden;margin-top:6px;max-width:320px}
+.bar i{display:block;height:100%;background:var(--accent)}
+
+.reader{display:grid;grid-template-columns:1fr 280px;gap:20px;align-items:start}
+@media (max-width:1100px){.reader{grid-template-columns:1fr}}
+.crumbs{font-size:13px;color:var(--muted-fg);margin-bottom:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.crumbs button{border:0;background:none;color:var(--accent);padding:0;font-size:13px}
+.art-card{padding:28px}
+.art-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;border-bottom:1px solid var(--border);padding-bottom:16px;margin-bottom:18px}
+.art-no{display:inline-block;font-size:13px;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:20px;margin-bottom:8px}
+.art-head h2{margin:0;font-size:24px;line-height:1.3}
+.art-head .alt{font-size:16px;color:var(--muted-fg);margin-top:6px}
+.art-body{font-size:16px}
+.art-body ul,.art-body ol{padding-inline-start:22px;margin:8px 0}
+.art-body li{margin:5px 0}
+.art-body p{margin:0 0 12px}
+.callout{border-inline-start:3px solid var(--accent);background:var(--accent-soft);padding:10px 14px;border-radius:8px;margin:12px 0;font-size:15px}
+.callout.warn{border-color:var(--warn);background:var(--warn-soft)}
+.callout.danger{border-color:var(--danger);background:var(--danger-soft)}
+.num{font-weight:700;color:var(--accent)}
+.both{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.both>div{min-width:0}
+.both .col-ar{border-inline-start:1px solid var(--border);padding-inline-start:24px}
+html[dir="rtl"] .both .col-ar{border:0;padding:0}
+html[dir="rtl"] .both .col-en{border-inline-start:1px solid var(--border);padding-inline-start:24px}
+.both .colh{font-size:12px;font-weight:700;color:var(--muted-fg);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+@media (max-width:900px){.both{grid-template-columns:1fr}.both .col-ar,html[dir="rtl"] .both .col-en{border:0;padding:0;border-top:1px solid var(--border);padding-top:16px}}
+.viewmode{display:inline-flex;gap:4px;background:var(--muted);border-radius:9px;padding:3px;margin-bottom:14px}
+.viewmode button{border:0;background:none;padding:6px 12px;border-radius:7px;font-size:13px;font-weight:700;color:var(--muted-fg)}
+.viewmode button[aria-pressed="true"]{background:var(--card);color:var(--fg);box-shadow:var(--shadow)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}
+.tag{font-size:12.5px;padding:3px 10px;border-radius:20px;background:var(--muted);color:var(--secondary);border:0}
+.tag:hover{background:var(--accent-soft);color:var(--accent)}
+.pager{display:flex;justify-content:space-between;gap:10px;margin-top:16px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:9px;border:1px solid var(--border);background:var(--card);font-size:14px;min-height:44px;transition:background .15s}
+.btn:hover{background:var(--muted)}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.aside-card{padding:16px;margin-bottom:14px}
+.aside-card h5{margin:0 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted-fg)}
+.rel{display:block;width:100%;text-align:start;border:0;background:none;padding:7px 8px;border-radius:7px;font-size:14px}
+.rel:hover{background:var(--muted)}
+.rel b{color:var(--accent);margin-inline-end:6px}
+.actions{display:flex;gap:8px}
+.star.on{color:#D97706}.star.on svg{fill:#F59E0B}
+
+.result{padding:14px 16px;border-bottom:1px solid var(--border);cursor:pointer}
+.result:hover{background:var(--muted)}
+.result h4{margin:0 0 3px;font-size:15.5px}
+.result p{margin:0;font-size:14px;color:var(--muted-fg)}
+mark{background:#FDE68A;color:#111;border-radius:3px;padding:0 2px}
+
+.step{display:grid;grid-template-columns:44px 1fr;gap:14px;position:relative;padding-bottom:20px}
+.step:not(:last-child)::before{content:"";position:absolute;inset-inline-start:21px;top:44px;bottom:0;width:2px;background:var(--border)}
+.dot{width:44px;height:44px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700}
+.step.end .dot{background:var(--ok)}
+.step .box{padding:12px 16px}
+.step h4{margin:0 0 4px;font-size:15.5px}
+.step p{margin:0;font-size:14px;color:var(--muted-fg)}
+.chip{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:20px;background:var(--muted);color:var(--secondary);margin-top:6px;margin-inline-end:6px;border:0}
+button.chip:hover{background:var(--accent-soft);color:var(--accent)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+.tabs button{padding:9px 14px;border:1px solid var(--border);background:var(--card);border-radius:30px;font-size:14px;min-height:40px}
+.tabs button[aria-selected="true"]{background:var(--primary);color:var(--card);border-color:var(--primary)}
+
+.body-card{padding:18px}
+.body-card h4{margin:0;font-size:17px}
+.body-card .alt{color:var(--muted-fg);font-size:14px;margin:2px 0 12px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:14px;margin-top:10px}
+.kv dt{color:var(--muted-fg)}.kv dd{margin:0;font-weight:700}
+.members{list-style:none;padding:0;margin:0}
+.members li{display:flex;gap:10px;padding:6px 0;border-bottom:1px dashed var(--border);font-size:14px}
+.members li:last-child{border-bottom:0}
+.members .ct{min-width:26px;height:22px;border-radius:6px;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:12px;display:grid;place-items:center}
+
+.tbl{width:100%;border-collapse:collapse;font-size:14.5px}
+.tbl th,.tbl td{padding:11px 14px;text-align:start;border-bottom:1px solid var(--border);vertical-align:top}
+.tbl th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted-fg);background:var(--muted)}
+.tbl tr:hover td{background:var(--muted)}
+.tbl .big{font-size:18px;font-weight:700;color:var(--accent);white-space:nowrap}
+.tbl-wrap{overflow-x:auto}
+.artlink{border:0;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:12.5px;border-radius:6px;padding:3px 8px;white-space:nowrap}
+
+.pen{padding:18px;border-top:4px solid}
+.pen.c1{border-top-color:var(--danger)}.pen.c2{border-top-color:#EA580C}.pen.c3{border-top-color:var(--warn)}.pen.c4{border-top-color:var(--secondary)}
+.pen h4{margin:0 0 2px;font-size:17px}
+.pen .sev{font-size:12px;font-weight:700}
+.pen ul{padding-inline-start:18px;margin:8px 0 12px;font-size:14px}
+.pen .sanction{background:var(--muted);border-radius:8px;padding:10px 12px;font-size:14px}
+.pen .sanction ol{margin:6px 0 0;padding-inline-start:18px}
+
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media (max-width:860px){.calc{grid-template-columns:1fr}}
+label.f{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+.f-help{font-size:13px;color:var(--muted-fg);margin-top:4px}
+.field{margin-bottom:16px}
+.field input,.field select{width:100%;padding:11px 12px;border:1px solid var(--border);border-radius:9px;background:var(--bg)}
+.total{font-size:34px;font-weight:700;color:var(--accent);line-height:1.2}
+.breakdown{font-size:14px;color:var(--muted-fg);margin-top:8px}
+
+.note{font-size:13px;color:var(--muted-fg);margin-top:28px;padding:12px 14px;border:1px dashed var(--border);border-radius:9px}
+.empty{padding:30px;text-align:center;color:var(--muted-fg)}
+.terms{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.term{padding:12px 14px}
+.term .n{font-size:15.5px;font-weight:700}
+.term .alt{font-size:13.5px;color:var(--accent);margin:0 0 4px}
+.term p{margin:0;font-size:13.5px;color:var(--muted-fg)}
+.rat ul,.rat ol{padding-inline-start:18px;margin:0}
+
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  nav.side{position:fixed;top:57px;bottom:0;inset-inline-start:0;width:min(320px,88vw);transform:translateX(-102%);transition:transform .25s;z-index:20;box-shadow:0 0 20px rgba(0,0,0,.2)}
+  [dir="rtl"] nav.side{transform:translateX(102%)}
+  nav.side.open,[dir="rtl"] nav.side.open{transform:none}
+  .menu-btn{display:inline-flex}
+  .brand small,.brand h1 .long{display:none}
+  .search kbd{display:none}
+}
+@media (max-width:560px){.brand h1{display:none}}
+@media print{
+  header.top,nav.side,.pager,.actions,aside,.viewmode{display:none!important}
+  .app{display:block;height:auto}main{overflow:visible}
+  .reader{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <button class="iconbtn menu-btn" id="menuBtn" data-i18n-aria="menu"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    <div class="brand">
+      <div class="logo">285</div>
+      <h1><span data-i18n="appTitle"></span><small data-i18n="appSub"></small></h1>
+    </div>
+    <div class="search" role="search">
+      <svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" autocomplete="off">
+      <kbd>/</kbd>
+    </div>
+    <div class="langsw" role="group" aria-label="Language / اللغة">
+      <button data-lang="en" aria-pressed="true">EN</button><button data-lang="ar" aria-pressed="false">عربي</button>
+    </div>
+    <button class="iconbtn" id="themeBtn" data-i18n-aria="theme"><svg class="i" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+  </header>
+
+  <nav class="side" id="side">
+    <div class="navsec" data-i18n="explore"></div>
+    <button class="navlink" data-go="home"><svg class="i" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21H3z"/></svg><span data-i18n="nav_home"></span></button>
+    <button class="navlink" data-go="process"><svg class="i" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M6 8.5v4a3 3 0 0 0 3 3h6.5"/></svg><span data-i18n="nav_process"></span></button>
+    <button class="navlink" data-go="bodies"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg><span data-i18n="nav_bodies"></span></button>
+    <button class="navlink" data-go="numbers"><svg class="i" viewBox="0 0 24 24"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></svg><span data-i18n="nav_numbers"></span></button>
+    <button class="navlink" data-go="penalties"><svg class="i" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3zM12 10v4M12 17h.01"/></svg><span data-i18n="nav_pen"></span></button>
+    <button class="navlink" data-go="fees"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h2M14 11h2M8 15h2M14 15h2"/></svg><span data-i18n="nav_fees"></span></button>
+    <button class="navlink" data-go="terms"><svg class="i" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></svg><span data-i18n="nav_terms"></span></button>
+    <button class="navlink" data-go="rationale"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg><span data-i18n="nav_rat"></span></button>
+    <button class="navlink" data-go="saved"><svg class="i" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg><span data-i18n="nav_saved"></span><span id="savedCount" style="margin-inline-start:auto;font-size:12px;color:var(--muted-fg)"></span></button>
+    <div class="navsec" data-i18n="fulltext"></div>
+    <div class="tree" id="tree"></div>
+  </nav>
+
+  <main id="main"><div class="wrap">
+    <section class="view" id="v-home"></section><section class="view" id="v-article"></section><section class="view" id="v-search"></section>
+    <section class="view" id="v-process"></section><section class="view" id="v-bodies"></section><section class="view" id="v-numbers"></section>
+    <section class="view" id="v-penalties"></section><section class="view" id="v-fees"></section><section class="view" id="v-terms"></section>
+    <section class="view" id="v-rationale"></section><section class="view" id="v-saved"></section>
+  </div></main>
+</div>
+
+<script>
+/* ================= UI STRINGS ================= */
+const UI = {
+ appTitle:["Higher Education Law Explorer","دليل قانون التعليم العالي"],
+ appSub:["Lebanon · Law No. 285 of 30 April 2014","لبنان · القانون رقم 285 تاريخ 30 نيسان 2014"],
+ search:["Search articles, topics, numbers… (English or عربي)","ابحث في المواد والمواضيع والأرقام… (عربي أو English)"],
+ menu:["Open navigation","فتح القائمة"], theme:["Toggle dark mode","الوضع الليلي"],
+ explore:["Explore","استكشاف"], fulltext:["Full text by structure","النص حسب التبويب"],
+ nav_home:["Overview","نظرة عامة"], nav_process:["Procedures & workflows","الإجراءات ومسارات العمل"], nav_bodies:["Governing bodies","الهيئات الناظمة"],
+ nav_numbers:["Key thresholds","الأرقام والنسب الأساسية"], nav_pen:["Violations & penalties","المخالفات والعقوبات"], nav_fees:["Fees calculator","حاسبة الرسوم"],
+ nav_terms:["Glossary (Art. 1)","المصطلحات (المادة 1)"], nav_rat:["Rationale of the law","الأسباب الموجبة"], nav_saved:["Saved articles","المواد المحفوظة"],
+ part:["Part","الباب"], ch:["Ch.","الفصل"], art:["Art.","المادة"], article:["Article","المادة"], arts:["Arts.","المواد"],
+ articles:["Articles","مادة"], parts:["Parts","أبواب"], chapters:["Chapters","فصول"], bodiesN:["Regulatory bodies","هيئات ناظمة"],
+ needTo:["What do you need to do?","ماذا تريد أن تفعل؟"], structure:["Structure of the law","هيكلية القانون"],
+ heroTitle:["General Provisions of Higher Education & Organisation of Private Higher Education","الأحكام العامة للتعليم العالي وتنظيم التعليم العالي الخاص"],
+ heroAlt:["قانون رقم 285 — الأحكام العامة للتعليم العالي وتنظيم التعليم العالي الخاص","Law No. 285 — General Provisions of Higher Education & Organisation of Private Higher Education"],
+ heroText:["Issued in Baabda on 30 April 2014, signed by President Michel Sleiman and Prime Minister Tammam Salam. In force upon publication in the Official Gazette. It replaces the 1961 Private Higher Education Law.",
+  "صدر في بعبدا في 30 نيسان 2014، بتوقيع رئيس الجمهورية ميشال سليمان ورئيس مجلس الوزراء تمام سلام. يُعمل به فور نشره في الجريدة الرسمية، ويحلّ محلّ قانون التعليم العالي الخاص الصادر عام 1961."],
+ disclaimer:["The English text is a summary prepared from the Arabic, not an official translation. The Arabic summaries follow the law's wording closely but are also condensed. Rely on the text published in the Official Gazette for any formal or legal use. Page numbers refer to the attached PDF.",
+  "النص الإنكليزي ملخّص مُعدّ عن النص العربي وليس ترجمة رسمية، والملخّص العربي قريب من صياغة القانون لكنه مختصر. يُعتمد النص المنشور في الجريدة الرسمية لأي استخدام رسمي أو قانوني. أرقام الصفحات تشير إلى ملف PDF المرفق."],
+ overview:["Overview","نظرة عامة"], source:["Source","المصدر"], pdfPage:["PDF page","صفحة PDF"], of:["of","من"],
+ keys:["Use ← → keys to move between articles","استخدم مفاتيح الأسهم للتنقل بين المواد"],
+ sameCh:["Same chapter","من الفصل نفسه"], related:["Related articles","مواد ذات صلة"], start:["Start","البداية"], end:["End","النهاية"],
+ save:["Save article","حفظ المادة"], unsave:["Remove from saved","إزالة من المحفوظات"], copy:["Copy link","نسخ الرابط"], copied:["Link copied","تم نسخ الرابط"], print:["Print","طباعة"],
+ vm_one:["Current language","اللغة الحالية"], vm_both:["Side by side","النصان جنباً إلى جنب"],
+ results:["Search results","نتائج البحث"], matching:["matching","تطابق"], nores:["No article matches. Try a broader word such as “license”, “PhD”, “council”, “fine” or an article number.","لا توجد نتائج. جرّب كلمة أعمّ مثل «ترخيص» أو «دكتوراه» أو «مجلس» أو «غرامة» أو رقم مادة."],
+ procLead:["The law spreads each procedure over several articles. These step-by-step flows pull them together — click an article chip to read the provision.","يوزّع القانون كل إجراء على عدّة مواد. تجمع هذه المسارات الخطوات بالتسلسل — اضغط على رقم المادة لقراءة النص."],
+ bodiesLead:["Composition, chair, meeting rhythm and terms of the four bodies the law creates to regulate private higher education.","تشكيل الهيئات الأربع التي ينشئها القانون لتنظيم التعليم العالي الخاص، ورئاستها ومواعيد اجتماعاتها ومدة ولايتها."],
+ chair:["Chair","الرئاسة"], meets:["Meets","الاجتماعات"], term:["Term","مدة الولاية"], flow:["How decisions flow","مسار القرار"],
+ flowNote:["Separate track: the <b>Equivalence Committee</b> handles foreign degrees (Art. 31). Membership in more than one permanent body is not allowed (Art. 33).","مسار مستقل: تتولى <b>لجنة المعادلات</b> الشهادات الصادرة من الخارج (المادة 31). ولا يجوز الجمع بين عضوية أكثر من هيئة دائمة (المادة 33)."],
+ numLead:["Every number in the law that sets a requirement, deadline, ratio or sanction, in one place.","كل رقم في القانون يحدد شرطاً أو مهلة أو نسبة أو عقوبة، مجمّعاً في مكان واحد."],
+ value:["Value","القيمة"], governs:["What it governs","ما يحدده"], area:["Area","المجال"], all:["All","الكل"],
+ penLead:["Article 63 groups violations into four categories. Fines are multiples of the monthly minimum wage and are charged per violation.","تصنّف المادة 63 المخالفات في أربع فئات. الغرامات مضاعفات للحد الأدنى الشهري للأجور وتُفرض عن كل مخالفة."],
+ cat:["Category","الفئة"], sanctions:["Sanctions","العقوبات"], otherSan:["Other sanctions in the law","عقوبات أخرى في القانون"], situation:["Situation","الحالة"], consequence:["Consequence","النتيجة"],
+ penNote:["Penalties do not prevent judicial prosecution by the administration or affected parties (Art. 63).","لا يحول فرض العقوبات دون الملاحقة القضائية من قبل الإدارة أو المتضرر (المادة 63)."],
+ feesLead:["Fees under Article 72 are multiples of the monthly minimum wage. Enter the current minimum wage and the request to estimate the fee.","الرسوم وفق المادة 72 مرتبطة بالحد الأدنى الشهري للأجور. أدخل الحد الأدنى الحالي ونوع الطلب لاحتساب الرسم."],
+ mw:["Monthly minimum wage (LBP)","الحد الأدنى الشهري للأجور (ل.ل.)"], mwPh:["Enter current official minimum wage","أدخل الحد الأدنى الرسمي الحالي"], mwHelp:["Use the official minimum wage in force when the application is filed.","يُعتمد الحد الأدنى الرسمي النافذ عند تقديم الطلب."],
+ rtype:["Type of request","نوع الطلب"], nspec:["Number of specializations in the file","عدد الاختصاصات الملحوظة في الملف"], est:["Estimated fee","الرسم المقدّر"],
+ feeNote:["Fees are paid into a MEHE special account at the Central Bank and fund the Technical Academic and program committees.","تودع الرسوم في حساب خاص لوزارة التربية لدى مصرف لبنان، وتُصرف منه أتعاب اللجنة الفنية الأكاديمية واللجان المتخصصة."],
+ xmw:["× minimum wage","× الحد الأدنى للأجور"], base:["× base (study of regulations & facilities)","× أساسي (دراسة الأنظمة وملفات المنشآت)"], specs:["specialization(s)","اختصاص"], lbp:["LBP","ل.ل."],
+ termsLead:["The 21 terms defined at the start of the law.","المصطلحات الإحدى والعشرون المعرّفة في مطلع القانون."],
+ ratLead:["Summary of the explanatory memorandum (الأسباب الموجبة) appended to the law, PDF pages 32–34.","ملخص الأسباب الموجبة الملحقة بالقانون، صفحات PDF من 32 إلى 34."],
+ why:["Why a new law","لماذا قانون جديد"], what:["What the law introduces","ما الذي يستحدثه القانون"],
+ savedLead:["Articles you starred are kept in this browser.","المواد التي تضع عليها نجمة تُحفظ في هذا المتصفح."], noSaved:["No saved articles yet. Use the star on any article to keep it here.","لا توجد مواد محفوظة بعد. اضغط النجمة على أي مادة لحفظها هنا."]
+};
+
+/* ================= STRUCTURE ================= */
+const PARTS = [
+ {no:1, en:"Terms & Definitions", ar:"مصطلحات وتعريفات", chapters:[{arts:[1]}]},
+ {no:2, en:"General Provisions: Objectives, Institutions, Curricula & Degrees", ar:"أحكام عامة: أهداف التعليم العالي ومؤسساته ومناهجه وشهاداته", chapters:[
+   {arts:[2]},
+   {no:1, en:"Objectives of Higher Education", ar:"أهداف التعليم العالي", arts:[3,4]},
+   {no:2, en:"Higher Education Institutions", ar:"مؤسسات التعليم العالي", arts:[5]},
+   {no:3, en:"Programs, Curricula & Degrees", ar:"برامج التعليم العالي ومناهجه وشهاداته", arts:[6,7,8,9,10,11,12]}]},
+ {no:3, en:"Regulatory Bodies of Private Higher Education", ar:"الهيئات الناظمة للتعليم العالي الخاص", chapters:[
+   {no:4, en:"Council of Higher Education", ar:"مجلس التعليم العالي", arts:[13,14,15,16,17,18]},
+   {no:5, en:"Technical Academic Committee & Program Committees", ar:"اللجنة الفنية الأكاديمية واللجان المتخصصة بالبرامج", arts:[19,20,21,22,23,24,25,26,27]},
+   {no:6, en:"Equivalence Committee", ar:"لجنة الاعتراف بالدراسات ومعادلة الشهادات من خارج لبنان", arts:[28,29,30,31,32]},
+   {no:7, en:"Special Provisions on Committee Membership", ar:"أحكام خاصة في عضوية اللجان", arts:[33,34,35]},
+   {no:8, en:"Evaluation & Accreditation", ar:"تقييم واعتماد المؤسسات الخاصة للتعليم العالي وبرامجها", arts:[36,37]}]},
+ {no:4, en:"Licensing New Institutions, Faculties, Campuses or Programs", ar:"شروط الترخيص بإنشاء مؤسسات خاصة أو استحداث كلية أو معهد أو اختصاص أو فرع", chapters:[
+   {no:9, en:"Who May Apply & Elements of the License", ar:"الشخص المعنوي ذو الحق في طلب الترخيص وأحكام الترخيص", arts:[38,39,40,41]},
+   {no:10, en:"Application & Required Documents", ar:"طلب الترخيص والمستندات المطلوبة", arts:[42,43,44,45]},
+   {no:11, en:"New Faculty, Institute, Campus or Specialization", ar:"طلب استحداث كلية أو معهد أو حرم إضافي أو اختصاص", arts:[46,47,48,49]},
+   {no:12, en:"Master's & Doctoral Programs", ar:"شروط خاصة لتدريس الماجستير والدكتوراه", arts:[50,51]},
+   {no:13, en:"Mechanisms & Special Conditions", ar:"الآليات والشروط الخاصة بالترخيص والإذن بالتدريس وتجديد الاعتراف", arts:[52,53]}]},
+ {no:5, en:"Oversight, Audit & Recognition", ar:"الرقابة والتدقيق والاعتراف بالمؤسسات", chapters:[
+   {no:14, en:"Ministry Oversight of Institutions", ar:"رقابة وزارة التربية والتعليم العالي على مؤسسات التعليم العالي", arts:[54,55,56]}]},
+ {no:6, en:"Management of Private Institutions", ar:"إدارة المؤسسات الخاصة للتعليم العالي", chapters:[
+   {no:15, en:"Governance & Finance", ar:"إدارة المؤسسات الخاصة للتعليم العالي", arts:[57,58,59]},
+   {no:16, en:"Students' Rights", ar:"حقوق الطلبة في التعليم العالي", arts:[60]}]},
+ {no:7, en:"Violations & Penalties", ar:"المخالفات والعقوبات", chapters:[{arts:[61,62,63,64]}]},
+ {no:8, en:"General, Transitional & Final Provisions", ar:"أحكام عامة وانتقالية وختامية", chapters:[{arts:[65,66,67,68,69,70,71,72,73,74,75,76,77]}]}
+];
+const ORD_AR=["","الأول","الثاني","الثالث","الرابع","الخامس","السادس","السابع","الثامن"];
+
+/* ================= TAG LABELS ================= */
+const TAGAR={"1961 law":"قانون 1961","2-month deadline":"مهلة شهرين","5-year deadline":"مهلة خمس سنوات","6 months":"ستة أشهر","6 years":"ست سنوات","Arabic name":"التسمية العربية","Court of Audit":"ديوان المحاسبة","Official Gazette":"الجريدة الرسمية","PhD":"الدكتوراه","PhD ratio":"نسبة حملة الدكتوراه","TAC":"اللجنة الفنية الأكاديمية","academic freedom":"الحريات الأكاديمية","accreditation":"الاعتماد","admission":"القبول","advertising":"الإعلان","audit":"التدقيق","autonomy":"الاستقلالية","bachelor":"الإجازة","bank account":"الحساب المصرفي","board":"الهيئة العليا","branch":"الفرع","building permit":"رخصة البناء","buildings":"الأبنية الجامعية","campus":"الحرم","campus inviolability":"حرمة الأحرام","categories":"فئات المخالفات","certificates":"الإفادات","closure":"الإقفال","commitments":"التعهدات","compensation":"التعويضات","compliance":"الانتظام","compliance period":"مهلة المطابقة","composition":"التشكيل","conditions":"الشروط","conflict of interest":"تضارب المصالح","council":"مجلس التعليم العالي","credits":"الأرصدة","curricula":"المناهج","decree":"مرسوم","decrees":"المراسيم","definitions":"التعريفات","degrees":"الشهادات","disabilities":"ذوو الاحتياجات الخاصة","diversity":"التنوع","documents":"المستندات","double degree":"تعدد الشهادات","duties":"المهام","elections":"الانتخاب","eligibility":"الأهلية","entry into force":"النفاذ","equivalence":"المعادلات","experts":"الخبراء","external evaluation":"التقييم الخارجي","faculty regulations":"نظام الهيئة التعليمية","fees":"الرسوم","field visits":"الزيارات الميدانية","finance":"المالية","financial aid":"المساعدات المالية","financial guarantee":"الكفالة المصرفية","fines":"الغرامات","foreign branch":"فرع أجنبي","foreign degrees":"الشهادات الأجنبية","foreign-accredited":"معتمدة من الخارج","frameworks":"الأطر العامة","governance":"الإدارة","governance failure":"تعذّر الإدارة","illegal teaching":"التعليم دون ترخيص","implementation":"دقائق التطبيق","institutional accreditation":"الاعتماد المؤسسي","international partnership":"تعاون أكاديمي دولي","joint PhD":"دكتوراه مشتركة","law licence":"الإجازة اللبنانية في الحقوق","license lapse":"سقوط الترخيص","licensing":"الترخيص","marketing":"الإعلان","master":"الماجستير","mechanisms":"الآليات","meetings":"الاجتماعات","membership":"العضوية","minimum wage":"الحد الأدنى للأجور","ministerial decision":"قرار وزاري","municipalities":"البلديات","naming":"التسمية","national QA agency":"الهيئة الوطنية لضمان الجودة","new campus":"حرم إضافي","new faculty":"كلية جديدة","new program":"برنامج جديد","new specialization":"اختصاص جديد","objectives":"الأهداف","occupancy permit":"رخصة الإشغال","penalty":"العقوبات","periodic evaluation":"التقييم الدوري","periodic verification":"التحقق الدوري","president":"الرئيس","prison":"الحبس","program amendment":"تعديل البرامج","program committees":"اللجان المتخصصة","program description":"توصيف البرامج","qualifications":"المؤهلات","quality":"الجودة","quorum":"النصاب","religious institutions":"المؤسسات الدينية","repeal":"الإلغاء","reporting":"الإيداع","research budget":"موازنة البحث","research plan":"خطة البحث","rights":"الحقوق","scope":"النطاق","secretariat":"أمانة السر","selection":"الاختيار","self-evaluation":"التقييم الذاتي","specialization":"الاختصاص","standards":"المعايير","start teaching":"المباشرة بالتدريس","student data":"بيانات الطلاب","student-faculty ratio":"نسبة الطلاب للأساتذة","students":"الطلبة","teaching diploma":"دبلوم التعليم","technical institute":"المعهد التقني","term":"مدة الولاية","training":"التدريب","transfer":"الانتقال","transitional":"أحكام انتقالية","trusteeship":"الوصاية","university":"الجامعة","university college":"الكلية الجامعية","utilities":"الخدمات العامة","vacancy":"الشغور","warning":"الإنذار","qualifications ":"المؤهلات"};
+
+/* ================= ARTICLES ================= */
+// n: [titleEN, titleAR, page, tags, bodyEN, bodyAR]
+const A = {
+1:["Terms and definitions","مصطلحات وتعريفات",1,["definitions","credits","quality","accreditation"],
+`<p>Defines 21 terms used throughout the law: the Ministry, the Minister, the <b>Council</b>, the <b>Technical Academic Committee</b>, the <b>Equivalence Committee</b>, secondary certificate, higher education, campus, academic units, teaching staff, course, <b>credit</b>, curriculum, program, specialization, <b>quality assurance</b>, <b>accreditation</b>, evaluation, self-evaluation, external evaluation and the evaluation agency.</p><div class="callout">See the <a href="#terms">Glossary</a> for every definition.</div>`,
+`<p>تحدد المادة معاني 21 مصطلحاً تُستعمل في القانون: الوزارة، الوزير، <b>المجلس</b>، <b>اللجنة الفنية الأكاديمية</b>، <b>لجنة الاعتراف والمعادلات</b>، الشهادة الثانوية، التعليم العالي، الحرم، الوحدات الأكاديمية، الهيئة التعليمية، المقرر، <b>الرصيد</b>، المنهاج، البرنامج، الاختصاص، <b>ضمان الجودة</b>، <b>الاعتماد</b>، التقييم، التقييم الذاتي، التقييم الخارجي وهيئة التقييم.</p><div class="callout">راجع <a href="#terms">المصطلحات</a> لعرض جميع التعريفات.</div>`],
+2:["Title and scope of the law","تسمية القانون ونطاق تطبيقه",2,["scope"],
+`<p>The law is called the <b>"Higher Education Law"</b>. Its general provisions apply to <b>all public and private higher education institutions</b> licensed on its issue date or licensed under it, without contradicting the laws governing the <b>Lebanese University</b>.</p>`,
+`<p>يسمّى هذا القانون <b>«قانون التعليم العالي»</b>، وتخضع لأحكامه العامة <b>جميع مؤسسات التعليم العالي الرسمية والخاصة</b> المرخّصة قانوناً بتاريخ صدوره أو التي تُرخَّص بموجب أحكامه، بما لا يتعارض مع القوانين والأنظمة التي ترعى <b>الجامعة اللبنانية</b>.</p>`],
+3:["Objectives: higher education as a public service","أهداف التعليم العالي في إطار التعليم العالي كخدمة عامة",2,["objectives","academic freedom"],
+`<p>Higher education is a <b>public service</b> delivered by HE institutions. It meets society's need to build capacity, develop potential and advance scientific research, while respecting fundamental freedoms and the values set by international charters — <b>particularly academic freedom</b>.</p>`,
+`<p>التعليم العالي <b>خدمة عامة</b> تؤمّنها مؤسسات التعليم العالي، يلبّي حاجة المجتمع في بناء قدراته وتطوير إمكاناته وفي البحث العلمي، مع احترام الحريات الأساسية للأفراد والجماعات والقيم السامية التي تنص عليها المواثيق الدولية، <b>ولا سيما الحريات الأكاديمية</b>.</p>`],
+4:["Legal personality of institutions","شخصية مؤسسات التعليم العالي",3,["autonomy","campus inviolability"],
+`<ol><li>Legally established HE institutions have <b>legal personality</b> and <b>administrative, financial and academic autonomy</b> within constitutional and legal rights.</li><li>Campuses are <b>inviolable</b>: security forces may enter only to execute a <b>judicial warrant</b> or at the request of the institution's president (or acting president).</li></ol>`,
+`<ol><li>تتمتع مؤسسات التعليم العالي المنشأة قانوناً <b>بالشخصية المعنوية</b> و<b>بالاستقلالية الإدارية والمالية والأكاديمية</b> ضمن الحقوق التي يكفلها الدستور والقانون.</li><li>تتمتع المؤسسات <b>بحرمة أحرامها</b>، ولا يجوز للقوى الأمنية دخولها إلا تنفيذاً <b>لمذكرة قضائية</b> أو بناءً على طلب رئيس المؤسسة أو من يقوم مقامه.</li></ol>`],
+5:["Types of higher education institutions","مؤسسات التعليم العالي",3,["university","university college","technical institute","PhD ratio","research budget","student-faculty ratio"],
+`<p>HE institutions handle teaching, research and community service. There are <b>three types</b>:</p>
+<p><b>1 · University</b> — must meet all of:</p>
+<ol><li>At least <span class="num">3 faculties</span>, each in one major field recognised internationally (notably UNESCO), set by ministerial decision.</li>
+<li>Programs in at least <span class="num">9 specializations</span> leading to first-level degrees.</li>
+<li>At least <span class="num">5%</span> of the annual operating budget for research.</li>
+<li>Teaching by PhD holders of at least <span class="num">50%</span> of credits at level 1, <span class="num">70%</span> at level 2 and <span class="num">100%</span> at level 3 (the Council may set other ratios for some fields).</li>
+<li>Full-time faculty covering at least <span class="num">50%</span> of all courses.</li>
+<li>Max <span class="num">30 students</span> per faculty member.</li>
+<li>Lebanese PhD holders at least <span class="num">60%</span> of full-time professors.</li></ol>
+<p><b>2 · University college</b> — independent institution in <b>one or two</b> fields; conditions 1, 2 and 6 apply. Technological programs (applied sciences, engineering, medical/nutrition sciences, IT) reduce the PhD teaching ratio to <span class="num">40%</span> of courses unless level-2 degrees are offered. Colleges offering only technological education grant levels 1 and 2 only. <b>University institutes</b> may be created within universities or colleges.</p>
+<p><b>3 · Higher technical institute</b> — trains middle technical cadres (industry, agriculture, water, administrative and human services), under MEHE supervision.</p>`,
+`<p>تُعنى مؤسسات التعليم العالي بالتدريس والبحث العلمي وخدمة المجتمع، وهي على <b>ثلاثة أنواع</b>:</p>
+<p><b>أولاً · الجامعة</b>، وتتوفر فيها الشروط الآتية:</p>
+<ol><li>تتضمن <span class="num">ثلاث كليات</span> على الأقل، تختص كل منها بميدان من الميادين الدراسية الكبرى المعتمدة عالمياً ولا سيما من الأونيسكو، تحدَّد بقرار من الوزير.</li>
+<li>توفر برامج في <span class="num">تسعة اختصاصات</span> على الأقل تؤدي إلى شهادات من المستوى الأول.</li>
+<li>تخصص <span class="num">5%</span> على الأقل من موازنتها التشغيلية السنوية للبحث العلمي.</li>
+<li>يتولى حملة الدكتوراه تعليم ما لا يقل عن <span class="num">50%</span> من الأرصدة في المستوى الأول و<span class="num">70%</span> في الثاني و<span class="num">100%</span> في الثالث، ويمكن للمجلس تحديد نسب أخرى لبعض الاختصاصات.</li>
+<li>تؤمن أعضاء هيئة تعليمية متفرغين لـ<span class="num">50%</span> على الأقل من مجموع المقررات.</li>
+<li>لا تتجاوز النسبة <span class="num">30 طالباً</span> لكل فرد من أفراد الهيئة التعليمية.</li>
+<li>لا تتدنى نسبة الأساتذة اللبنانيين حملة الدكتوراه عن <span class="num">60%</span> من الأساتذة المتفرغين.</li></ol>
+<p><b>ثانياً · الكلية الجامعية</b>: مؤسسة مستقلة تختص <b>بميدان أو ميدانين</b>، وتنطبق عليها الشروط (1) و(2) و(6). في التعليم التكنولوجي (تطبيقات العلوم الأساسية، الهندسة، العلوم الطبية والتغذية، تقانات المعلومات) تُخفَّض نسبة حملة الدكتوراه إلى <span class="num">40%</span> من المقررات ما لم تمنح شهادات المستوى الثاني. ولا تمنح الكليات ذات الطابع التكنولوجي الحصري سوى المستويين الأول والثاني. ويمكن إنشاء <b>معاهد جامعية</b> ضمن الجامعات أو الكليات.</p>
+<p><b>ثالثاً · المعهد التقني العالي</b>: يختص بإعداد الأطر الوسطى التقنية (الصناعة، الزراعة، المياه، الخدمات الإدارية والإنسانية) ويخضع لإشراف الوزارة.</p>`],
+6:["Degrees granted by institutions","الشهادات التي تمنحها المؤسسات",4,["degrees","bachelor","master","PhD","teaching diploma","law licence"],
+`<ol><li><b>Licence (Level 1)</b> — at least <span class="num">3 years</span> (not less than 2.5), credit-based; requires the secondary certificate.</li>
+<li><b>Master's (Level 2)</b> — at least <span class="num">2 years</span> after Level 1.</li>
+<li><b>Doctorate (Level 3)</b> — at least <span class="num">3 years</span> after Level 2.</li>
+<li><b>Professional degrees</b> for regulated professions — set by decree.</li>
+<li><b>Specialised technical diploma</b> — issued by MEHE after at least 2 years in higher technical institutes.</li>
+<li><b>Education degrees</b>: Licence in Education; <b>Teaching Diploma</b> (1 year after Licence, min. 4 years total); Master's in Education.</li>
+<li><b>Lebanese Licence in Law</b> — granted only by the State, which approves its curricula and exams.</li></ol>`,
+`<ol><li><b>الإجازة (المستوى الأول)</b>: <span class="num">ثلاث سنوات</span> جامعية على الأقل (ولا تقل عن سنتين ونصف)، وفق نظام الأرصدة؛ يُشترط لها الشهادة الثانوية.</li>
+<li><b>الماجستير (المستوى الثاني)</b>: <span class="num">سنتان</span> على الأقل بعد المستوى الأول.</li>
+<li><b>الدكتوراه (المستوى الثالث)</b>: <span class="num">ثلاث سنوات</span> على الأقل بعد المستوى الثاني.</li>
+<li><b>شهادات جامعية تؤدي إلى مهن موصوفة</b>: تحدَّد بمرسوم.</li>
+<li><b>شهادة دبلوم تقني متخصص</b>: تصدر عن الوزارة بعد دراسة لا تقل عن سنتين في المعاهد الفنية العالية.</li>
+<li><b>الشهادات المهنية التربوية</b>: الإجازة في التربية؛ <b>دبلوم التعليم</b> (سنة بعد الإجازة، ولا تقل المدة الإجمالية عن أربع سنوات)؛ ماجستير في التربية.</li>
+<li><b>الإجازة اللبنانية في الحقوق</b>: للدولة وحدها حق منحها وإقرار ومراقبة مناهجها وامتحاناتها.</li></ol>`],
+7:["Specialised training programs","البرامج التدريبية المتخصصة",5,["training","certificates"],
+`<p>Universities and university colleges may create specialised training programs within their licensed fields, leading to <b>attestations</b>, not degrees.</p>`,
+`<p>يمكن للجامعات والكليات الجامعية إنشاء برامج تدريبية متخصصة ذات طابع نظري أو تطبيقي أو تقني ضمن الميادين المرخّص لها بها، تؤول إلى <b>إفادات خاصة</b> لا إلى شهادات.</p>`],
+8:["Description of curricula and programs","توصيف المناهج والبرامج",5,["curricula","credits","program description"],
+`<p>Each institution adopts a <b>unified template</b> to describe programs and courses, and a teaching system <b>based on courses and credits</b>. General frameworks are set by ministerial decision.</p>`,
+`<p>تعتمد كل مؤسسة <b>نموذجاً موحداً</b> لتوصيف البرامج والمقررات، ونظام تدريس <b>مبنياً على المقررات والأرصدة</b>. وتحدَّد الأطر العامة لتنظيم المناهج وتوصيفها بقرار من الوزير بناءً على توصية المجلس ورأي اللجنة الفنية الأكاديمية.</p>`],
+9:["Admission to higher education","الانتساب إلى مؤسسات التعليم العالي",5,["admission","transfer","double degree"],
+`<p>Set by ministerial decisions:</p><ol><li>Secondary certificates giving access to each type of HE;</li><li>Moving between academic, technological and technical tracks;</li><li>Minimum conditions for <b>transfer between institutions</b>;</li><li>Holding <b>more than one degree</b>.</li></ol>`,
+`<p>تحدَّد بقرارات من الوزير:</p><ol><li>الشهادة الثانوية التي تسمح بمتابعة الدراسة في أنواع التعليم العالي؛</li><li>شروط الانتقال بين التعليم الأكاديمي والتكنولوجي والفني؛</li><li>الحد الأدنى لشروط <b>انتقال الطلاب بين المؤسسات</b>؛</li><li>شروط الحيازة على <b>أكثر من شهادة</b> في أكثر من اختصاص.</li></ol>`],
+10:["General frameworks of study","الأطر العامة للدراسة في التعليم العالي",5,["frameworks","decree"],
+`<p>Frameworks for study across levels, types and specializations are set by <b>decree in the Council of Ministers</b>.</p>`,
+`<p>تحدَّد الأطر العامة للدراسة في مستويات التعليم العالي وأنواعه واختصاصاته <b>بمرسوم يُتخذ في مجلس الوزراء</b> بناءً على اقتراح الوزير وتوصية المجلس.</p>`],
+11:["General regime of Master's and PhD degrees","النظام العام لشهادتي الماجستير والدكتوراه",5,["master","PhD","decree"],
+`<p>The general regime for Master's and Doctorate degrees is set by <b>decree in the Council of Ministers</b>.</p>`,
+`<p>يحدَّد النظام العام لشهادتي الماجستير والدكتوراه على أنواعها <b>بمرسوم يُتخذ في مجلس الوزراء</b>.</p>`],
+12:["Obligation to deposit documents","موجب إيداع الوثائق",5,["reporting","documents"],
+`<p>Private institutions deposit required documents with the <b>Directorate General of Higher Education</b>, per a mechanism set by ministerial decision.</p>`,
+`<p>تودع المؤسسات الخاصة <b>المديرية العامة للتعليم العالي</b> الوثائق المنصوص عليها في هذا القانون ومراسيمه، وفق آلية تحدَّد بقرار من الوزير.</p>`],
+13:["Composition of the Council of Higher Education","تشكيل مجلس التعليم العالي",6,["council","composition"],
+`<p>Chaired by the <b>Minister of Education and Higher Education</b>, composed of:</p><ul><li>Director General of Higher Education;</li><li>A serving or retired <b>State Council</b> judge;</li><li>President of the <b>Lebanese University</b> or a delegated dean;</li><li><span class="num">3</span> private-institution representatives;</li><li><span class="num">2</span> HE experts;</li><li>Head(s) of the relevant <b>professional order(s)</b> when the institution/program leads to order membership.</li></ul>`,
+`<p>يرأسه <b>وزير التربية والتعليم العالي</b> ويتكون من:</p><ul><li>المدير العام للتعليم العالي؛</li><li>قاضٍ عامل أو متقاعد من <b>مجلس شورى الدولة</b>؛</li><li>رئيس <b>الجامعة اللبنانية</b> أو من ينتدبه من العمداء؛</li><li><span class="num">ثلاثة</span> ممثلين عن المؤسسات الخاصة؛</li><li><span class="num">خبيران</span> في التعليم العالي؛</li><li>رئيس <b>النقابة</b> أو رؤساء النقابات المختصة إذا كانت المؤسسة أو البرامج تؤهل للانتساب إليها.</li></ul>`],
+14:["Appointment of Council members","تسمية أعضاء مجلس التعليم العالي",6,["council","elections","experts","term"],
+`<ol><li>State Council judge of at least grade 10, or a retired honorary judge.</li><li>Private reps: <b>2</b> for universities operating ≥<span class="num">50 years</span>; <b>1</b> for those operating 15–50 years — <b>elected</b> by each group; no re-election before a full term passes; rotation respected.</li><li>Minister chooses the 2 experts from written self-nominations.</li><li>Reps must be president, VP or dean, with ≥<span class="num">15 years</span> teaching + ≥<span class="num">5 years</span> administration/quality.</li><li>Experts: ≥<span class="num">20 years</span> experience, not linked to any operating institution.</li></ol><div class="callout">Term of non-ex-officio members: <b>3 years</b>.</div>`,
+`<ol><li>يسمّي مجلس شورى الدولة قاضياً مستشاراً بلغ الدرجة العاشرة على الأقل، أو أحد المتقاعدين في منصب الشرف.</li><li>تتمثل المؤسسات الخاصة بـ<b>ممثلَين</b> عن الجامعات التي زاولت التعليم <span class="num">50 عاماً</span> على الأقل، و<b>ممثل واحد</b> عن التي زاولته بين 15 و50 سنة، <b>بالانتخاب</b>، ولا يجوز إعادة انتخاب من انتهت عضويته إلا بعد انقضاء ولاية كاملة، مع مراعاة المداورة.</li><li>يختار الوزير الخبيرين من بين المترشحين خطياً.</li><li>يُشترط في الممثل أن يكون رئيساً أو نائب رئيس أو عميداً، بخبرة <span class="num">15 سنة</span> في التعليم الجامعي و<span class="num">5 سنوات</span> في الإدارة أو نظم الجودة.</li><li>يُشترط في الخبيرين خبرة لا تقل عن <span class="num">20 سنة</span> وعدم الارتباط بأي مؤسسة عاملة.</li></ol><div class="callout">مدة العضوية لغير الأعضاء بحكم وظيفتهم: <b>ثلاث سنوات</b>.</div>`],
+15:["Eligibility to nominate and vote for Council reps","الترشيح والانتخاب للممثلين عن المؤسسات الخاصة",6,["council","elections","eligibility","institutional accreditation"],
+`<p>An institution may nominate a representative only if it:</p><ul><li>Taught continuously for <span class="num">15 years</span> and graduated ≥<span class="num">7</span> Level-1 and <span class="num">3</span> Level-2 cohorts;</li><li>Received no Category 1 or 2 penalty in the last <span class="num">3 years</span>;</li><li>Has ≥<span class="num">1,500</span> full-time students.</li></ul><div class="callout warn">For elections held <b>6 years after</b> the first Council, nominating or voting requires <b>institutional accreditation</b>.</div>`,
+`<p>يُشترط في المؤسسة التي ترشّح ممثلاً عنها:</p><ul><li>أن تكون قد زاولت التدريس بصورة متواصلة <span class="num">15 سنة</span> وخرّجت <span class="num">سبع</span> دفعات على الأقل من المستوى الأول و<span class="num">ثلاث</span> من المستوى الثاني؛</li><li>ألا يكون قد فُرض عليها في <span class="num">السنوات الثلاث</span> الأخيرة أي من عقوبات الفئتين الأولى والثانية؛</li><li>ألا يقل عدد طلابها بدوام كامل عن <span class="num">1500</span> طالب.</li></ul><div class="callout warn">في الانتخابات التي تُجرى <b>بعد ست سنوات</b> على تشكيل أول مجلس، يُشترط للترشح أو الاقتراع نيل <b>الاعتماد المؤسسي</b>.</div>`],
+16:["Duties of the Council","مهام مجلس التعليم العالي",7,["council","duties","licensing","quality"],
+`<ol><li>Contribute to national HE policy;</li><li>Propose measures to spread and organise HE;</li><li>Propose criteria for new institutions, branches and programs;</li><li>Recommend on <b>establishment</b> applications;</li><li>Decide on <b>starting teaching</b>;</li><li>Recommend <b>new programs</b> within existing faculties' fields;</li><li>Approve programs, regulations and amendments;</li><li>Study <b>National QA Agency</b> reports: recommend cancelling licenses; recognise programs for a set period;</li><li>Inform the Agency of legal status changes;</li><li>Form committees and use experts;</li><li>Advise the Minister on all HE matters;</li><li>Other duties under law and decrees.</li></ol><div class="callout">Items 3–8 rely on TAC and program-committee reports.</div>`,
+`<ol><li>المساهمة في تطوير السياسة الوطنية للتعليم العالي ولا سيما الخاص؛</li><li>تقديم الاقتراحات لنشر التعليم العالي وتنظيمه؛</li><li>اقتراح الأسس والمعايير لإنشاء المؤسسات والفروع واستحداث البرامج؛</li><li>رفع التوصية بشأن طلبات <b>الإذن بالإنشاء</b>؛</li><li>الإنهاء <b>بمباشرة التدريس</b>؛</li><li>التوصية <b>باستحداث برامج جديدة</b> ضمن ميادين الكليات والمعاهد القائمة؛</li><li>إقرار البرامج والأنظمة وتعديلاتها؛</li><li>دراسة تقارير <b>الهيئة الوطنية لضمان الجودة</b>: التوصية بإلغاء الإذن، واعتبار برنامج معترفاً به لمهلة محددة؛</li><li>إبلاغ الهيئة بالمستجدات القانونية؛</li><li>إنشاء اللجان والاستعانة بالخبراء؛</li><li>إبداء الرأي للوزير في كل ما يخص التعليم العالي؛</li><li>سائر المهام المنصوص عليها.</li></ol><div class="callout">تستند قرارات البنود 3 إلى 8 إلى تقارير اللجنة الفنية الأكاديمية واللجان المتخصصة.</div>`],
+17:["Council working rules","نظام عمل مجلس التعليم العالي",7,["council","meetings","quorum"],
+`<ul><li>Meets at least <span class="num">monthly</span>; extraordinary sessions by the chair or a written request of <b>⅓ of members</b>.</li><li>Quorum and decisions: <b>absolute majority</b> of members; tie → <b>Minister's vote</b> prevails.</li><li>The Minister delegates a member to chair in his absence.</li><li>May form standing or temporary sub-committees.</li></ul>`,
+`<ul><li>يجتمع <span class="num">مرة في الشهر</span> على الأقل، واستثنائياً بدعوة من رئيسه أو بطلب خطي من <b>ثلث أعضائه</b>.</li><li>النصاب والقرارات <b>بالأكثرية المطلقة</b> من الأعضاء، وعند التساوي <b>يرجّح صوت الوزير</b>.</li><li>ينتدب الوزير عند غيابه من يتولى إدارة الجلسات.</li><li>للمجلس أن يشكّل لجاناً فرعية دائمة أو مؤقتة.</li></ul>`],
+18:["Council secretariat","أمانة سر مجلس التعليم العالي",8,["council","secretariat"],
+`<p>The secretary is an MEHE employee of at least <b>Grade 3</b> at the Directorate General of Higher Education, named by the Minister.</p>`,
+`<p>يؤمّن أمانة السر موظف من <b>الفئة الثالثة</b> على الأقل في المديرية العامة للتعليم العالي يسمّيه الوزير، ويعاونه موظفون يكلّفهم المدير العام.</p>`],
+19:["Establishment of the Technical Academic Committee","اللجنة الفنية الأكاديمية واللجان المتخصصة بالبرامج",8,["TAC","program committees"],
+`<p>A <b>Technical Academic Committee (TAC)</b> is created, linked to the Council and assisted by <b>specialised program committees</b>.</p>`,
+`<p>تُنشأ <b>لجنة فنية أكاديمية</b> مرتبطة بمجلس التعليم العالي تعاونها <b>لجان متخصصة بالبرامج</b>، وتتولى المهام المنصوص عليها وما يكلّفها به المجلس.</p>`],
+20:["Duties of the Technical Academic Committee","مهام اللجنة الفنية الأكاديمية",8,["TAC","licensing","start teaching","periodic verification","2-month deadline"],
+`<p><b>I · Licensing:</b> reference guide; study regulations with program-committee reports; positive → Council; incomplete → returned, <span class="num">2 months</span> to remedy, then final report.</p><p><b>II · Starting teaching (institution):</b> guide; on-site verification; negative report → <span class="num">2 months</span> to remedy.</p><p><b>III · Starting teaching (faculty/program):</b> same approach.</p><p><b>IV · Periodic verification</b> on a timetable it sets.</p><p><b>V · Periodic program evaluation:</b> recommend recognising programs for a set period.</p><div class="callout">Guides are approved by the Minister and published in the <b>Official Gazette</b>.</div>`,
+`<p><b>أولاً · الترخيص:</b> وضع دليل مرجعي، ودراسة أنظمة المؤسسة في ضوء تقارير اللجان المتخصصة؛ إذا كان التقرير إيجابياً يُرفع للمجلس، وإلا يُعاد الملف مع الأسباب لاستدراكها خلال <span class="num">شهرين</span>، ثم تقرير نهائي.</p><p><b>ثانياً · مباشرة التدريس في مؤسسة:</b> دليل مرجعي وكشف ميداني؛ التقرير السلبي يمنح <span class="num">شهرين</span> للاستدراك.</p><p><b>ثالثاً · مباشرة التدريس في كلية أو برنامج:</b> الآلية نفسها.</p><p><b>رابعاً · التحقق الدوري</b> من واقع المؤسسة وفق جدول زمني تحدده.</p><p><b>خامساً · التقييم الدوري للبرامج:</b> التوصية باعتبار البرامج معترفاً بها لمدة محددة.</p><div class="callout">يقرّ الوزير الأدلة وتُنشر في <b>الجريدة الرسمية</b>.</div>`],
+21:["Composition of the TAC","تشكيل اللجنة الفنية الأكاديمية",9,["TAC","composition","term"],
+`<ul><li>Director General of HE — <b>chair</b>;</li><li>A State Council judge;</li><li><span class="num">4</span> experts from private institutions;</li><li><span class="num">3</span> from the Lebanese University;</li><li><span class="num">2</span> unaffiliated experts.</li></ul><p>Experts: ≥<span class="num">15 years</span> HE experience, one of the two highest ranks, ≥<span class="num">3 years</span> administration/quality.</p><div class="callout">Experts serve <b>6 years</b>; half renewed every <b>3 years</b>.</div>`,
+`<ul><li>المدير العام للتعليم العالي — <b>رئيساً</b>؛</li><li>قاضٍ من مجلس شورى الدولة؛</li><li><span class="num">أربعة</span> خبراء من المؤسسات الخاصة؛</li><li><span class="num">ثلاثة</span> خبراء من الجامعة اللبنانية؛</li><li><span class="num">خبيران</span> غير مرتبطين بأي مؤسسة.</li></ul><p>يُشترط في الخبير خبرة <span class="num">15 سنة</span> وأن يكون في إحدى الرتبتين الأعليين، مع خبرة <span class="num">3 سنوات</span> في الإدارة الجامعية أو نظم الجودة.</p><div class="callout">مدة عمل الخبراء <b>ست سنوات</b> ويُجدَّد نصفهم كل <b>ثلاث سنوات</b>.</div>`],
+22:["Selection of TAC members","كيفية اختيار أعضاء اللجنة الفنية الأكاديمية",10,["TAC","selection","diversity"],
+`<ol><li>Each eligible private institution (Art. 15) proposes <b>3 experts</b>; the LU proposes <b>6</b>.</li><li>The Council checks eligibility.</li><li>The Council sends the Minister <b>12</b> private nominees, <b>4</b> LU nominees and <b>6</b> unaffiliated experts; the Minister appoints.</li></ol><div class="callout">Diversity of specializations, systems and languages is required.</div>`,
+`<ol><li>تضع كل مؤسسة خاصة مستوفية شروط المادة 15 لائحة <b>بثلاثة خبراء</b>، والجامعة اللبنانية لائحة <b>بستة</b>.</li><li>يدرس المجلس ملفاتهم لجهة استيفاء الشروط.</li><li>يرفع المجلس إلى الوزير لائحة من <b>12</b> اسماً من مرشحي المؤسسات الخاصة و<b>4</b> من مرشحي الجامعة اللبنانية و<b>6</b> خبراء غير مرتبطين، فيختار الوزير الأعضاء.</li></ol><div class="callout">يراعى تنوع الاختصاصات والأنظمة التعليمية واللغات.</div>`],
+23:["TAC meetings","نظام اجتماعات اللجنة الفنية الأكاديمية",10,["TAC","meetings"],
+`<p>Meets every <span class="num">15 days</span>, or at the chair's call or request of <b>4 members</b>.</p>`,
+`<p>تجتمع كل <span class="num">خمسة عشر يوماً</span>، وعند الاقتضاء بدعوة من رئيسها أو بطلب <b>أربعة</b> من أعضائها، ويصدر نظام عملها بقرار من الوزير.</p>`],
+24:["Duties of the program committees","مهام اللجان المتخصصة بالبرامج",10,["program committees","field visits","licensing","periodic evaluation"],
+`<p>Study field and program files and conduct <b>field visits</b> until the <b>first cohort graduates</b>, reporting to the TAC.</p><ul><li><b>Licensing:</b> propose a guide; study faculty files.</li><li><b>Starting teaching:</b> on-site verification; negative → 2 months to remedy.</li><li><b>Periodic evaluation</b> of programs <b>provisionally recognised and not accredited</b>.</li></ul>`,
+`<p>تدرس ملفات الميادين والبرامج، وتقوم <b>بالزيارات الميدانية</b> بعد مباشرة التدريس حتى <b>تخريج الدفعة الأولى</b>، وترفع تقاريرها إلى اللجنة الفنية الأكاديمية.</p><ul><li><b>الترخيص:</b> اقتراح دليل مرجعي ودراسة ملفات الكليات.</li><li><b>مباشرة التدريس:</b> الكشف الميداني؛ التقرير السلبي يمنح شهرين للاستدراك.</li><li><b>التقييم الدوري</b> للبرامج <b>المعترف بها مرحلياً وغير الخاضعة للاعتماد</b>.</li></ul>`],
+25:["Composition of program committees","تشكيل اللجان المتخصصة بالبرامج",11,["program committees","composition"],
+`<ul><li><span class="num">3</span> experts in the specialization (one coordinator);</li><li>A <b>professional order</b> rep for regulated professions.</li></ul><p>Members: <b>PhD</b> + ≥<span class="num">5 years</span> HE teaching.</p>`,
+`<ul><li><span class="num">ثلاثة</span> خبراء ضمن الاختصاص، أحدهم منسق؛</li><li>ممثل عن <b>نقابة المهنة الحرة</b> عندما يؤدي الاختصاص إلى مهنة منظمة.</li></ul><p>يُشترط حيازة <b>الدكتوراه</b> وخبرة <span class="num">خمس سنوات</span> في التعليم العالي.</p>`],
+26:["List of program-committee experts","كيفية اختيار لائحة أعضاء اللجان المتخصصة بالبرامج",11,["program committees","experts","conflict of interest"],
+`<ol><li>Minister sets specializations needing committees;</li><li>Institutions submit specialists (incl. retirees);</li><li>TAC checks eligibility;</li><li>Minister approves the list;</li><li>Committees formed as needed.</li></ol><div class="callout danger"><b>Conflict of interest:</b> no expert reviews an institution where he/she is staff, board member or co-owner.</div><p>List revised every <span class="num">3 years</span>.</p>`,
+`<ol><li>يحدد الوزير الاختصاصات المطلوب تشكيل لجان لها؛</li><li>تضع المؤسسات لائحة بأصحاب الاختصاص لديها بمن فيهم المتقاعدون؛</li><li>تدرس اللجنة الفنية الأكاديمية الملفات؛</li><li>يقرّ الوزير اللائحة ويبلغها للمؤسسات؛</li><li>تؤلَّف اللجان وفق الحاجة.</li></ol><div class="callout danger"><b>تضارب المصالح:</b> لا يشارك خبير في دراسة ملف مؤسسة يكون من هيئتها التعليمية أو الإدارية أو عضواً في مجالسها أو شريكاً في ملكيتها.</div><p>يعاد النظر باللائحة كل <span class="num">ثلاث سنوات</span>.</p>`],
+27:["Specialization not available in Lebanon","دراسة اختصاص غير متوفر في لبنان",11,["new specialization","international partnership"],
+`<p>If no expert can review a specialization never taught in Lebanon, approval requires an <b>academic cooperation agreement</b> with an internationally accredited foreign institution providing staff and supervision <b>until at least the first cohort graduates</b>.</p>`,
+`<p>إذا تعذّرت دراسة ملف اختصاص لم يُسدَ سابقاً في لبنان، يرتبط البت بالطلب بإبراز <b>اتفاق تعاون أكاديمي</b> مع مؤسسة في الخارج معتمدة دولياً، تتولى توفير الهيئة التعليمية والإشراف <b>حتى تخريج دفعة على الأقل</b>.</p>`],
+28:["Establishment of the Equivalence Committee","إنشاء لجنة المعادلات",12,["equivalence","foreign degrees"],
+`<p>A committee within MEHE recognises studies and grants equivalence for degrees obtained <b>outside Lebanon</b>: the <b>"Higher Education Equivalence Committee"</b>.</p>`,
+`<p>تُنشأ في الوزارة لجنة تُعنى بالاعتراف بالدراسات ومعادلة الشهادات المنالة <b>من خارج لبنان</b>، وتسمّى <b>«لجنة المعادلات في التعليم العالي»</b>.</p>`],
+29:["Composition of the Equivalence Committee","تشكيل لجنة المعادلات",12,["equivalence","composition","term"],
+`<ul><li>Director General of HE — <b>chair</b>;</li><li>A State Council judge;</li><li><span class="num">2</span> LU experts;</li><li><span class="num">4</span> private-institution experts.</li></ul><div class="callout">Experts serve <b>6 years</b>, half renewed every <b>3 years</b>.</div>`,
+`<ul><li>المدير العام للتعليم العالي — <b>رئيساً</b>؛</li><li>قاضٍ من مجلس شورى الدولة؛</li><li><span class="num">خبيران</span> من الجامعة اللبنانية؛</li><li><span class="num">أربعة</span> خبراء من المؤسسات الخاصة.</li></ul><div class="callout">مدة عمل الخبراء <b>ست سنوات</b> ويُجدَّد نصفهم كل <b>ثلاث سنوات</b>.</div>`],
+30:["Selection of Equivalence Committee members","أصول وشروط اختيار أعضاء اللجنة",12,["equivalence","selection"],
+`<p>Same mechanism and expert list as for the TAC; diversity of specializations, systems and languages.</p>`,
+`<p>يختار الوزير الأعضاء وفق الآلية المعتمدة لاختيار أعضاء اللجنة الفنية الأكاديمية ومن لائحة الخبراء نفسها، مع مراعاة تنوع الاختصاصات والأنظمة واللغات.</p>`],
+31:["Duties of the Equivalence Committee","مهام لجنة المعادلات",12,["equivalence","foreign degrees","transfer"],
+`<ol type="a"><li>Decide whether foreign degrees meet Lebanese requirements and their <b>equivalence</b>;</li><li>Allow students with studies abroad to <b>continue</b> in Lebanon;</li><li>Define rights of holders of degrees with <b>no Lebanese counterpart</b>.</li></ol>`,
+`<ol type="a"><li>استيفاء الشهادات الصادرة عن مؤسسات خارج لبنان للشروط المفروضة، و<b>معادلتها</b> بما يقابلها في لبنان؛</li><li>السماح لمن أنهى سنوات أو أرصدة في الخارج <b>بمتابعة الدراسة</b> في لبنان؛</li><li>حقوق حاملي الشهادات التي <b>لا مماثل لها</b> في النظام اللبناني.</li></ol>`],
+32:["Equivalence Committee meetings","نظام اجتماعات اللجنة",13,["equivalence","meetings"],
+`<p>Meets <b>weekly</b>, or at the chair's call or request of <b>3 members</b>.</p>`,
+`<p>تجتمع <b>أسبوعياً</b> في مواعيد محددة، وعند الاقتضاء بدعوة من رئيسها أو بطلب <b>ثلاثة</b> من أعضائها.</p>`],
+33:["No combined membership","الجمع في العضوية",13,["membership","conflict of interest"],
+`<p>Experts may <b>not sit on more than one</b> permanent body under this Part.</p>`,
+`<p>لا يجوز للخبراء ممثلي المؤسسات الخاصة والجامعة اللبنانية <b>الجمع بين عضوية أكثر من هيئة دائمة</b>.</p>`],
+34:["Compensation of committees","تعويضات اللجان",13,["compensation"],
+`<p>Compensation is set by <b>decree</b> on the Minister's proposal.</p>`,
+`<p>تحدَّد تعويضات أعضاء المجلس واللجان وأمانات سرها <b>بمرسوم</b> بناءً على اقتراح الوزير.</p>`],
+35:["Vacancies","شغور المراكز في المجالس واللجان الدائمة",13,["vacancy","membership"],
+`<p>A seat vacated <b>at least 6 months</b> before the term ends is filled by the same rules, for the <b>remainder of the term</b>.</p>`,
+`<p>في حال شغور أي مركز قبل انتهاء الولاية <b>بستة أشهر على الأقل</b> (وفاة، عجز، فقدان الصفة، استقالة، إقالة)، يُختار بديل وفق الأسس نفسها <b>حتى انتهاء ولاية العضو الأصيل</b>.</p>`],
+36:["Accreditation of institutions and programs","اعتماد المؤسسات الخاصة للتعليم العالي وبرامجها",13,["accreditation","quality","self-evaluation","external evaluation"],
+`<ol><li>Accreditation ensures regular performance, protects students and improves quality to international standards, respecting system diversity.</li><li>Every institution must submit itself and its programs, <b>at its own expense</b>, to <b>self</b> and <b>external evaluation</b> for <b>institutional</b> or <b>program</b> accreditation, per a decree based on the <b>National QA Agency</b>'s principles.</li></ol>`,
+`<ol><li>يهدف الاعتماد إلى ضمان انتظام الأداء الإداري والأكاديمي وحفظ حقوق الطلبة وتطوير الجودة وفق المعايير العالمية، مع مراعاة تنوع الأنظمة.</li><li>على كل مؤسسة أن تُخضع نفسها وبرامجها <b>على نفقتها</b> <b>للتقييم الذاتي والخارجي</b> بغية الحصول على <b>اعتماد مؤسسي</b> أو <b>اعتماد للبرامج</b>، وفق مرسوم يستند إلى أصول تضعها <b>الهيئة الوطنية لضمان الجودة</b>.</li></ol>`],
+37:["Evaluation & accreditation bodies","هيئات ومؤسسات التقييم والاعتماد",14,["accreditation","foreign-accredited","national QA agency"],
+`<p>Institutions accredited <b>from abroad</b> must also undergo accreditation per a decree.</p><div class="callout">A <b>National Quality Assurance Agency</b> is to be created by a <b>special law</b>.</div>`,
+`<p>على المؤسسات المعتمدة <b>من خارج لبنان</b> أن تخضع للاعتماد وفق آليات تحدَّد بمرسوم.</p><div class="callout">تُنشأ <b>هيئة وطنية لضمان الجودة</b> بموجب <b>قانون خاص</b> تحدد المعايير الوطنية.</div>`],
+38:["General eligibility to apply","الأهلية العامة للتقدم بطلب الترخيص",14,["licensing","eligibility"],
+`<p>Recognised private-law <b>legal persons</b> — Lebanese, or foreign from a State recognised by Lebanon — may apply.</p>`,
+`<p>يمكن <b>لأشخاص الحق الخاص</b> ذوي الشخصية المعنوية المعترف بها قانوناً، اللبنانيين أو الأجانب التابعين لدولة معترف بها، التقدم بطلب ترخيص.</p>`],
+39:["Lebanese legal persons entitled to apply","الأشخاص المعنويون اللبنانيون ذوو الحق بتقديم طلب",14,["licensing","eligibility","religious institutions"],
+`<ol><li><b>Civil companies and associations</b> whose basic objectives include HE;</li><li>Independent <b>religious institutions</b> specialised in education, empowered by their community's system.</li></ol>`,
+`<ol><li><b>الشركات المدنية والجمعيات</b> التي يكون نشر التعليم العالي من أهدافها الأساسية؛</li><li><b>المؤسسات الدينية</b> المستقلة المختصة بالتعليم، التي يعترف لها نظام طائفتها بأهلية إنشاء مؤسسة وإدارتها.</li></ol>`],
+40:["Conditions for foreign legal persons","الشروط المتعلقة بالشخص المعنوي غير اللبناني",14,["licensing","foreign branch","eligibility"],
+`<ol><li>A licensed, <b>accredited</b> HEI in a recognised State;</li><li>Its degrees recognised at home;</li><li>The Lebanese entity is a <b>branch</b> effectively supervised by the parent;</li><li>Commitment to Lebanese laws;</li><li>A resident <b>Lebanese representative</b> meeting president conditions.</li></ol><p>A Lebanese partner must itself meet licensing conditions.</p>`,
+`<ol><li>أن يكون مؤسسة تعليم عالٍ مرخّصة <b>وحاصلة على اعتماد</b> في دولة معترف بها؛</li><li>أن تكون شهاداتها معترفاً بها في بلدها؛</li><li>أن تكون المؤسسة في لبنان <b>فرعاً</b> تشرف عليه المؤسسة الأم فعلياً؛</li><li>التعهد بالتقيد بالقوانين اللبنانية؛</li><li>أن يكون لها <b>ممثل لبناني</b> مقيم يستوفي شروط رئيس المؤسسة.</li></ol><p>إذا تعاونت مع شخص معنوي لبناني، يُشترط أن يكون مستوفياً للشروط.</p>`],
+41:["Elements of the license","عناصر الترخيص",15,["licensing","decree","start teaching","5-year deadline"],
+`<ol><li><b>Establishment license</b> by <b>decree in the Council of Ministers</b>, setting a deadline to start — <b>max 5 years</b>, else it lapses.</li><li><b>Permission to start teaching</b> by <b>ministerial decision</b>.</li></ol>`,
+`<ol><li><b>رخصة إنشاء</b> تُعطى <b>بمرسوم في مجلس الوزراء</b>، تحدد المهلة القصوى لمباشرة العمل بما لا يتجاوز <b>خمس سنوات</b> تحت طائلة سقوطها حكماً.</li><li><b>إذن بمباشرة التعليم</b> يُعطى <b>بقرار من الوزير</b>.</li></ol>`],
+42:["Application documents (overview)","مستندات الطلب",15,["licensing","documents"],
+`<ol><li>Bylaws of the applicant;</li><li>Bylaws of the institution;</li><li>Commitment to HE laws;</li><li><b>Financial solvency</b>.</li></ol>`,
+`<ol><li>أنظمة الشخص المعنوي طالب الترخيص؛</li><li>أنظمة المؤسسة موضوع الطلب؛</li><li>التعهد بالتقيد بقوانين التعليم العالي؛</li><li><b>الملاءة المالية</b> للمؤسسة.</li></ol>`],
+43:["Documents on the legal person","المستندات المتعلقة بالشخص المعنوي",15,["licensing","documents","foreign branch"],
+`<p><b>Lebanese:</b> official certificate of legal existence.</p><p><b>Foreign</b> (embassy-certified): proof of operating status; degree recognition; parent supervision system; Lebanese representative's qualifications; partner's eligibility.</p>`,
+`<p><b>اللبناني:</b> إفادة رسمية تثبت كيانه القانوني.</p><p><b>غير اللبناني</b> (مصدّقة من السفارة اللبنانية): إثبات أنه مؤسسة عاملة؛ الاعتراف بشهاداته؛ نظام إشراف المؤسسة الأم؛ مؤهلات الممثل اللبناني؛ استيفاء الشريك اللبناني للشروط.</p>`],
+44:["Documents on the institution","المستندات المتعلقة بالمؤسسة",16,["licensing","documents","financial guarantee","campus","faculty regulations","financial aid"],
+`<p><b>I · Governance:</b> statutes, top and academic management, internal rules, documentation, staff rules (≥<span class="num">90%</span> Lebanese non-academic staff, Labour Law), self-evaluation.</p><p><b>II · Finance:</b> separate budget; research share; ≥<span class="num">5%</span> of tuition for <b>financial aid</b>. Attach an audited estimated budget, bank certificate for <span class="num">3 years</span>, and a <b>bank guarantee</b> = <span class="num">3 years</span> of operating costs.</p><p><b>III · Faculties:</b> site and buildings; ownership/right of use ≥<span class="num">25 years</span>; <b>independent</b> campuses; plans; programs and equipment.</p><p><b>IV · Faculty regulations:</b> contracts, qualifications, ranks, benefits, <b>academic freedom</b> and <b>grievance</b>.</p>`,
+`<p><b>أولاً · أنظمة الإدارة:</b> النظام الأساسي، الإدارة العليا والأكاديمية، الأنظمة الداخلية، التوثيق، نظام العاملين (<span class="num">90%</span> على الأقل لبنانيون وفق قانون العمل)، والتقييم الذاتي.</p><p><b>ثانياً · النظام المالي:</b> موازنة مستقلة؛ نسبة الأبحاث؛ <span class="num">5%</span> على الأقل من الأقساط <b>للمساعدات المالية</b>. يُرفق: موازنة تقديرية من شركة تدقيق، إفادة مصرفية بالقدرة لمدة <span class="num">ثلاث سنوات</span>، و<b>كفالة مصرفية</b> توازي القيمة التشغيلية <span class="num">لثلاث سنوات</span>.</p><p><b>ثالثاً · الكليات والمعاهد:</b> الموقع والأبنية؛ ملكية أو حق لمدة <span class="num">25 سنة</span> على الأقل؛ أحرام <b>مستقلة</b>؛ خرائط تفصيلية؛ البرامج والتجهيزات.</p><p><b>رابعاً · نظام الهيئة التعليمية:</b> التعاقد، المؤهلات، التصنيف والترقية، التقديمات، <b>الحريات الأكاديمية</b> وآليات <b>التظلم</b>.</p>`],
+45:["Notarised commitments","الالتزامات التي يتعهد طالب الترخيص بها",17,["licensing","commitments"],
+`<ol><li>Refrain from: lending/renting the license; early teaching; unlicensed specializations; unlicensed campuses; enabling <b>unlicensed foreign institutions</b>;</li><li>Advertise per the license;</li><li>Self-evaluation;</li><li>Faculty proportional to enrolment;</li><li>PhD and full-time ratios per program;</li><li>Qualified heads of labs and libraries.</li></ol>`,
+`<ol><li>الامتناع عن: إعارة الترخيص أو تأجيره؛ المباشرة قبل الإذن؛ تعليم اختصاص غير مرخّص؛ التدريس في حرم غير مرخّص؛ تمكين <b>مؤسسة أجنبية غير مرخّصة</b> من إسداء التعليم؛</li><li>الإعلان وفق مرسوم الترخيص؛</li><li>اعتماد أنظمة التقييم الذاتي؛</li><li>تناسب الهيئة التعليمية مع عدد الطلاب؛</li><li>مراعاة نسبة حملة الدكتوراه والمتفرغين؛</li><li>تعيين مسؤولين مختصين عن المختبرات والمكتبات.</li></ol>`],
+46:["New faculty or institute","استحداث كلية أو معهد",17,["new faculty","documents","financial guarantee"],
+`<ol><li>Internal regulations;</li><li>Art. 44 §III documents;</li><li>Staff qualifications;</li><li>Audited estimated budget;</li><li>Bank certificate for <span class="num">3 years</span>;</li><li><b>Bank guarantee</b> = <span class="num">3 years</span> operating costs.</li></ol>`,
+`<ol><li>النظام الداخلي للكلية أو المعهد؛</li><li>مستندات الفقرة «ثالثاً» من المادة 44؛</li><li>مؤهلات الهيئة التعليمية؛</li><li>موازنة تقديرية من شركة تدقيق معتمدة؛</li><li>إفادة مصرفية بالقدرة لمدة <span class="num">ثلاث سنوات</span>؛</li><li><b>كفالة مصرفية</b> توازي القيمة التشغيلية <span class="num">لثلاث سنوات</span>.</li></ol>`],
+47:["New additional campus","استحداث حرم إضافي",18,["new campus","branch","documents","financial guarantee"],
+`<ol><li>Campus regulations and link to the parent;</li><li>Art. 44 §III documents;</li><li>Staff qualifications;</li><li>Audited estimated budget;</li><li>Bank certificate for <span class="num">3 years</span>;</li><li><b>Bank guarantee</b> = <span class="num">3 years</span>.</li></ol>`,
+`<ol><li>النظام الداخلي للحرم وعلاقته بالمؤسسة الأم؛</li><li>مستندات الفقرة «ثالثاً» من المادة 44؛</li><li>مؤهلات الهيئة التعليمية؛</li><li>موازنة تقديرية من شركة تدقيق معتمدة؛</li><li>إفادة مصرفية لمدة <span class="num">ثلاث سنوات</span>؛</li><li><b>كفالة مصرفية</b> <span class="num">لثلاث سنوات</span>.</li></ol>`],
+48:["New specialization or Level 2/3 degree","استحداث اختصاص أو شهادة من المستوى الثاني أو الثالث",18,["new program","specialization","documents","financial guarantee"],
+`<ol><li>Programs and curricula;</li><li>Equipment and learning resources;</li><li>Staff qualifications per course;</li><li>Bank certificate for <span class="num">3 years</span>;</li><li><b>Bank guarantee</b> = <span class="num">3 years</span>.</li></ol>`,
+`<ol><li>البرامج والمناهج التعليمية؛</li><li>التجهيزات ووسائل التعليم من مختبرات ومكتبات؛</li><li>مؤهلات الهيئة التعليمية لكل مادة؛</li><li>إفادة مصرفية بالقدرة لمدة <span class="num">ثلاث سنوات</span>؛</li><li><b>كفالة مصرفية</b> <span class="num">لثلاث سنوات</span>.</li></ol>`],
+49:["Amending programs","تعديل البرامج في المؤسسات المرخصة",18,["program amendment"],
+`<p>Changes go to the <b>DG of Higher Education</b>; if <b>substantive</b>, the program committee reports and the <b>Council</b> decides.</p>`,
+`<p>تقدَّم التعديلات إلى <b>المديرية العامة للتعليم العالي</b>؛ وإذا اعتُبر التعديل <b>أساسياً</b> يُعرض على اللجنة المتخصصة ويصدر <b>المجلس</b> قراره بالموافقة أو الرفض.</p>`],
+50:["Conditions for a Master's program","شروط استحداث برنامج ماجستير",19,["master","research plan"],
+`<ol><li>General program conditions;</li><li>A <b>research development plan</b>;</li><li>Admission and graduation rules;</li><li>Adequate capacity.</li></ol>`,
+`<ol><li>استيفاء الشروط العامة للبرامج؛</li><li><b>خطة لتنمية البحث العلمي</b> تلحظ الإمكانات البشرية والمادية؛</li><li>نظام خاص بالقبول والتخرج؛</li><li>الطاقات الإدارية والفنية والبشرية اللازمة.</li></ol>`],
+51:["Conditions for a Doctoral program","شروط استحداث برنامج دكتوراه",19,["PhD","research plan","joint PhD"],
+`<ol><li>General conditions <b>and</b> <span class="num">10 annual cohorts</span> of Master's graduates;</li><li>Research plan;</li><li>PhD admission and graduation rules;</li><li>Adequate capacity.</li></ol><div class="callout"><b>Joint doctorates</b> allowed if each institution meets all conditions.</div>`,
+`<ol><li>استيفاء الشروط العامة <b>وتخريج</b> <span class="num">عشر دفعات سنوية</span> من طلبة الماجستير؛</li><li>خطة تنمية بحثية؛</li><li>نظام خاص بالقبول والتخرج لشهادة الدكتوراه؛</li><li>الطاقات اللازمة.</li></ol><div class="callout">يمكن الترخيص <b>لبرامج دكتوراه مشتركة</b> على أن تستوفي كل مؤسسة الشروط مجتمعة.</div>`],
+52:["General mechanisms","الآليات",19,["mechanisms","decree"],
+`<p>Mechanisms for licensing, permission to teach and <b>renewing degree recognition</b> are set by <b>decree</b>.</p>`,
+`<p>تصدر الآليات العامة للترخيص والإذن بمباشرة التدريس <b>وتجديد الاعتراف بالشهادات</b> <b>بمرسوم</b> في مجلس الوزراء.</p>`],
+53:["Special conditions","الشروط الخاصة",19,["conditions","ministerial decision"],
+`<p>Special conditions are issued by <b>ministerial decision</b> on Council recommendation and TAC proposal.</p>`,
+`<p>تصدر الشروط الخاصة <b>بقرار من الوزير</b> بناءً على توصية المجلس واقتراح اللجنة الفنية الأكاديمية.</p>`],
+54:["Elements of regular operation","مقومات الانتظام العام في التعليم العالي",20,["compliance","student data","naming"],
+`<ol><li>License decree;</li><li>Permission to teach;</li><li>A name reflecting its <b>actual type</b>;</li><li>Only licensed specializations and degrees;</li><li>Compliance with regulations;</li><li>Annual <b>student list</b> to the DGHE electronically.</li></ol>`,
+`<ol><li>الاستحصال على مرسوم الترخيص؛</li><li>الاستحصال على الإذن بالمباشرة؛</li><li>التعريف عن نفسها باسم <b>يدل على حقيقة نوعها</b>؛</li><li>التعليم حصراً في الاختصاصات المرخّصة؛</li><li>الالتزام بالأنظمة؛</li><li>إيداع المديرية سنوياً <b>لائحة بأسماء الطلاب</b> إلكترونياً.</li></ol>`],
+55:["Periodic audit","التدقيق الدوري بالمؤسسات",20,["audit","6 years","TAC"],
+`<p>The <b>TAC</b> audits institutions every <span class="num">6 years</span> and when needed. Non-accredited institutions are audited at least every 6 years under an annual program.</p>`,
+`<p>تقوم <b>اللجنة الفنية الأكاديمية</b> كل <span class="num">ست سنوات</span> وعند الضرورة بالتدقيق بأوضاع المؤسسات. وتُدقَّق المؤسسات غير الحاصلة على الاعتماد المؤسسي كل ست سنوات على الأقل وفق برنامج سنوي يصدّقه الوزير.</p>`],
+56:["Study of audit reports","دراسة تقارير التدقيق الدوري",20,["audit","warning","6 months"],
+`<p>A breach → <b>warning</b> with ≥<b>6 months</b> to fix; otherwise penalties are recommended.</p>`,
+`<p>إذا تبيّن وجود مخالفة، يوجّه المجلس <b>إنذاراً</b> بإزالتها خلال مهلة لا تقل عن <b>ستة أشهر</b>، وإلا أوصى بفرض العقوبات.</p>`],
+57:["Supreme body of the institution","الهيئة العليا للمؤسسة",21,["governance","board"],
+`<p>Each institution sets up a <b>supreme body</b> representing the license holder, responsible for securing all obligations.</p>`,
+`<p>على كل مؤسسة أن تنشئ <b>هيئة عليا</b> تمثل الشخص المعنوي صاحب الترخيص، مسؤولة عن الخطط والتدابير الكفيلة بالتزاماتها، مع مراعاة تنوع أنظمة الإدارة.</p>`],
+58:["Management rules","أصول إدارة المؤسسة",21,["governance","president","qualifications"],
+`<ol><li>A <b>president</b> and a council manage the institution;</li><li>The president is responsible for compliance;</li><li>Presidents: recognised <b>PhD</b> and at least <b>associate professor</b>;</li><li>Technical institute heads: PhD or highest degree + ≥<span class="num">5 years</span> HE experience.</li></ol>`,
+`<ol><li>يتولى الإدارة <b>رئيس</b> ومجلس يعاونه جهاز إداري؛</li><li>الرئيس مسؤول عن التزام المؤسسة بالقوانين؛</li><li>يُشترط في الرؤساء حيازة <b>الدكتوراه</b> ورتبة <b>أستاذ مشارك</b> على الأقل؛</li><li>رؤساء المعاهد التقنية: دكتوراه أو أعلى شهادة مع خبرة <span class="num">خمس سنوات</span>.</li></ol>`],
+59:["Institution budget","موازنة المؤسسة",21,["finance","audit","bank account"],
+`<ol><li><b>Separate annual budget</b>;</li><li>Revenues: tuition, assets, consultancy, donations;</li><li><b>Separate bank account</b>;</li><li>Annual <b>external audit</b>, approved by the supreme body;</li><li>Summary audit report to the Council.</li></ol>`,
+`<ol><li><b>موازنة سنوية مستقلة</b> عن صاحب الترخيص؛</li><li>الواردات: الأقساط، ريع الأموال، الأنشطة الاستشارية، الهبات والتبرعات؛</li><li><b>حساب مصرفي مستقل</b>؛</li><li><b>تدقيق سنوي</b> من مكتب معترف به ومصادقة الهيئة العليا؛</li><li>ملخص التدقيق يُقدَّم إلى المجلس.</li></ol>`],
+60:["Students' rights","حقوق الطلبة",22,["students","rights","financial aid","disabilities"],
+`<ol><li>Rights to: (a) preparation to international standards; (b) <b>continuity</b> of program until graduation; (c) <b>freedom of expression</b>, representation and clubs; (d) social, cultural, sports and health services; (e) an <b>annual catalogue</b>.</li><li>A published <b>financial aid and scholarships</b> policy.</li><li>A system for students with <b>disabilities</b>.</li></ol>`,
+`<ol><li>للطلبة الحق في: (أ) إعداد أكاديمي وفق المعايير الدولية؛ (ب) <b>ضمان استمرار</b> البرنامج حتى التخرج؛ (ج) <b>حرية التعبير</b> وإنشاء الهيئات التمثيلية والنوادي؛ (د) خدمات اجتماعية وثقافية ورياضية وصحية؛ (هـ) <b>دليل سنوي</b>.</li><li>سياسة معلنة <b>للمساعدات والمنح المالية</b>.</li><li>نظام لتسهيل التحاق <b>المعوقين</b> ومتابعتهم.</li></ol>`],
+61:["Teaching before obtaining a license","إسداء التعليم قبل الترخيص بإنشاء المؤسسة",22,["penalty","illegal teaching","prison","closure"],
+`<div class="callout danger">Delivering HE leading to a degree <b>without a license</b>: immediate <b>closure</b>, prosecution, <b>prison 3 months–1 year</b> and a fine of <b>500–1,000×</b> the minimum wage.</div><p>If licensed for <b>non-university</b> education, it is also warned, then closed with license withdrawal.</p>`,
+`<div class="callout danger">من يسدي تعليماً عالياً يؤدي إلى شهادة <b>قبل الحصول على الترخيص</b>: <b>إقفال</b> فوري، تحريك دعوى الحق العام، <b>الحبس من 3 أشهر إلى سنة</b>، وغرامة بين <b>500 و1000 ضعف</b> الحد الأدنى للأجور.</div><p>إذا كان مرخّصاً لتعليم <b>غير جامعي</b>، يُنذَر، ثم يُقفل ويُقترح سحب ترخيصه.</p>`],
+62:["Breach or loss of license conditions","مخالفة المؤسسة لشروط الترخيص أو فقدانها لأحدها",22,["penalty","warning","6 months"],
+`<ol><li>Council refers to the <b>TAC</b>.</li><li>If proven, warning with ≥<b>6 months</b> (extendable to the end of the next academic year).</li><li>Then penalties apply.</li></ol>`,
+`<ol><li>يحيل المجلس الأمر إلى <b>اللجنة الفنية الأكاديمية</b> للتحقق.</li><li>إذا ثبتت المخالفة يوجّه الوزير إنذاراً بإزالتها خلال مهلة لا تقل عن <b>ستة أشهر</b> قابلة للتمديد حتى نهاية السنة الدراسية اللاحقة.</li><li>ثم تطبَّق العقوبات.</li></ol>`],
+63:["Categories of violations and penalties","فئات المخالفات والعقوبات عليها",23,["penalty","categories","fines","closure","trusteeship"],
+`<p><b>Cat. 1:</b> teaching before permission; renting the license; wrong name → closure, 300× fine, license revoked.</p><p><b>Cat. 2:</b> unlicensed campus/faculty/level/specialization → halt, 300× fine (doubled), ban on new students, then <b>trusteeship</b>.</p><p><b>Cat. 3:</b> campus move without approval; governance breaches; irregular admissions; enabling foreign institutions; substantive changes; ratio breaches; non-independent buildings; non-cooperation → warning + 100× fine (doubled), ban on new students.</p><p><b>Cat. 4:</b> other violations → warning + 50× fine.</p><p>See <a href="#penalties">Violations &amp; penalties</a>.</p>`,
+`<p><b>الفئة الأولى:</b> التدريس قبل الإذن؛ تأجير الترخيص؛ اسم مخالف ← إقفال، غرامة 300 ضعف، إلغاء الترخيص.</p><p><b>الفئة الثانية:</b> حرم أو كلية أو مستوى أو اختصاص غير مرخّص ← وقف العمل، غرامة 300 ضعف (تضاعف)، منع استقبال طلاب جدد، ثم <b>الوصاية</b>.</p><p><b>الفئة الثالثة:</b> نقل الحرم دون موافقة؛ مخالفة أنظمة الإدارة؛ قبول طلاب خلافاً للشروط؛ تمكين مؤسسات أجنبية؛ تغييرات جوهرية؛ مخالفة النسب؛ عدم استقلالية الأبنية؛ عدم التعاون ← إنذار وغرامة 100 ضعف (تضاعف)، منع استقبال طلاب جدد.</p><p><b>الفئة الرابعة:</b> سائر المخالفات ← إنذار وغرامة 50 ضعفاً.</p><p>راجع <a href="#penalties">المخالفات والعقوبات</a>.</p>`],
+64:["Trusteeship","وضع المؤسسة تحت الوصاية",24,["trusteeship","governance failure"],
+`<p>If the license holder disappears, loses its basis, fails to form or run its supreme body, or operations collapse, the Minister places the institution under the Council's <b>trusteeship</b>, with an interim committee until the end of the academic year (extendable one year). Memberships are <b>frozen</b>.</p>`,
+`<p>إذا زالت الهيئة صاحبة الترخيص أو فقدت مقوماتها أو تعذّر تشكيل الهيئة العليا أو قيامها بمهامها أو توقف العمل، يضع الوزير المؤسسة تحت <b>وصاية المجلس</b> الذي يعيّن لجنة مؤقتة حتى نهاية العام الدراسي (قابلة للتمديد عاماً)، وتُ<b>جمَّد</b> عضويتها في المجالس واللجان.</p>`],
+65:["Lapse of the license","السقوط الكلي للترخيص بالإنشاء",24,["license lapse","deadline","Official Gazette"],
+`<ol><li>Lapses if <b>permission to teach</b> isn't obtained within the deadline.</li><li>Announced in the <b>Official Gazette</b>.</li><li><b>One extension</b> may be requested before expiry.</li></ol>`,
+`<ol><li>يسقط الترخيص حكماً إذا لم يحصل المرخّص له على <b>الإذن بالمباشرة</b> خلال المهلة.</li><li>يعلن الوزير السقوط في <b>الجريدة الرسمية</b>.</li><li>يمكن طلب <b>التمديد لمرة واحدة</b> قبل انتهاء المهلة.</li></ol>`],
+66:["General conditions for buildings","الشروط العامة للأبنية الجامعية",25,["buildings","standards"],
+`<p>Standards set by decree (Education + Public Works, after the <b>Higher Council of Urban Planning</b>).</p>`,
+`<p>تحدَّد الشروط والمواصفات بمرسوم بناءً على اقتراح وزيري التربية والأشغال العامة بعد استطلاع رأي <b>المجلس الأعلى للتنظيم المدني</b>.</p>`],
+67:["Technical inspection for building permits","أصول تنظيم الكشف الفني لإعطاء رخص البناء",25,["buildings","building permit"],
+`<p>No inspection report for university buildings without a copy of the <b>license decree</b>; use must be designated for <b>higher education</b>.</p>`,
+`<p>يُمنع تنظيم الكشف الفني لأبنية جامعية إذا خلا الملف من نسخة عن <b>مرسوم الترخيص</b>، ويجب أن يحدد الكشف وجهة الاستعمال <b>لأغراض التعليم العالي</b>.</p>`],
+68:["Designated use in the inspection report","وجوب تحديد وجهة استعمال الأبنية الجامعية",25,["buildings","municipalities"],
+`<p><b>Mayors</b> (and Qaimaqams) may not grant permits unless the inspection designates <b>higher education</b> use.</p>`,
+`<p>يُمنع على <b>رؤساء البلديات</b> (والقائمقامين) إعطاء رخص البناء ما لم يحدد الكشف الفني وجهة الاستعمال <b>للتعليم العالي</b>.</p>`],
+69:["Occupancy permit before utilities","وجوب توفر رخصة الإشغال للبناء الجامعي",25,["buildings","utilities","occupancy permit"],
+`<p>No utility connection without a copy of the <b>occupancy permit</b>.</p>`,
+`<p>يُمنع ربط أي بناء جامعي بالشبكات العامة (هاتف، مياه، كهرباء) ما لم يتضمن الطلب نسخة عن <b>رخصة الإشغال</b>.</p>`],
+70:["Penalties for breaching Arts. 67–69","العقوبات في حال مخالفة المواد الثلاث السابقة",25,["penalty","buildings","prison"],
+`<div class="callout danger"><b>Prison 3 months–1 year</b> and/or a fine of <b>50–100×</b> the minimum wage.</div>`,
+`<div class="callout danger"><b>الحبس من 3 أشهر إلى سنة</b> و/أو غرامة بين <b>50 و100 ضعف</b> الحد الأدنى للأجور.</div>`],
+71:["Advertising","شروط وأصول إعلان مؤسسة تعليم عال خاص عن نشاطها",25,["advertising","marketing"],
+`<p>Advertising conditions set by <b>decree</b>.</p>`,
+`<p>تحدَّد شروط وأصول الإعلان عن النشاط التعليمي والأكاديمي <b>بمرسوم</b>.</p>`],
+72:["Fees on applications","الرسوم على طلبات الترخيص والاعتراف",25,["fees","minimum wage","Court of Audit"],
+`<ul><li>Establishment (university, college, institute, branch) or permission to start: <span class="num">10×</span> + <span class="num">3×</span> per specialization;</li><li>Permission to teach a specialization: <span class="num">5×</span> each;</li><li>New specialization/level: <span class="num">5×</span> each;</li><li>Recognition/renewal: <span class="num">3×</span> each.</li></ul><p>Paid into a MEHE account at the <b>Central Bank</b>; audited by the <b>Court of Audit</b>.</p><div class="callout">Try the <a href="#fees">Fees calculator</a>.</div>`,
+`<ul><li>إنشاء جامعة أو كلية أو معهد أو فرع، أو الإذن بالمباشرة فيه: <span class="num">10 أضعاف</span> + <span class="num">3 أضعاف</span> عن كل اختصاص؛</li><li>الإذن بالتدريس في اختصاص: <span class="num">5 أضعاف</span> لكل اختصاص؛</li><li>استحداث اختصاص أو مستوى: <span class="num">5 أضعاف</span> لكل اختصاص؛</li><li>الاعتراف أو تجديده: <span class="num">3 أضعاف</span> لكل اختصاص.</li></ul><p>تودع في حساب خاص لدى <b>المصرف المركزي</b> ويخضع لرقابة <b>ديوان المحاسبة</b> المؤخرة.</p><div class="callout">جرّب <a href="#fees">حاسبة الرسوم</a>.</div>`],
+73:["Compliance period","المهلة القانونية لمطابقة أوضاع المؤسسات القائمة",26,["transitional","compliance period"],
+`<p><span class="num">3 years</span> to comply; buildings may get up to <span class="num">3 more</span>.</p>`,
+`<p>تُعطى المؤسسات القائمة مهلة <span class="num">ثلاث سنوات</span> لمطابقة أوضاعها، ويمكن تمديدها للإنشاءات <span class="num">ثلاث سنوات</span> أخرى كحد أقصى.</p>`],
+74:["Naming","تسمية المؤسسات",26,["naming","Arabic name"],
+`<p>Institutions are known by their <b>Arabic name</b>; a foreign name needs <b>Council approval</b>.</p>`,
+`<p>تُعرف المؤسسات <b>بتسميتها باللغة العربية</b>، ويخضع اعتماد أي تسمية أجنبية <b>لموافقة المجلس</b>.</p>`],
+75:["Repeal","إلغاء الأحكام المخالفة",26,["repeal","1961 law"],
+`<p>Repeals the <b>Private HE Law of 26 Dec 1961</b>, conflicting provisions, and the law creating the <b>Higher Advisory Council for Universities</b> (Dec 1967).</p>`,
+`<p>تُلغى أحكام <b>قانون التعليم العالي الخاص الصادر في 26 كانون الأول 1961</b> والأحكام المخالفة، والقانون المتعلق بإنشاء <b>مجلس استشاري أعلى للجامعات</b> (كانون الأول 1967).</p>`],
+76:["Implementing decrees","تحديد دقائق تطبيق القانون",27,["implementation","decrees"],
+`<p>Details set by decrees; existing regulations stay in force until replaced.</p>`,
+`<p>تحدَّد دقائق التطبيق بمراسيم، ويستمر العمل بالأحكام التنظيمية المرعية حتى صدور النصوص الجديدة.</p>`],
+77:["Publication","نشر القانون",27,["entry into force"],
+`<p>In force <b>upon publication</b> in the Official Gazette.</p>`,
+`<p>يُنشر هذا القانون ويُعمل به <b>فور نشره</b> في الجريدة الرسمية.</p>`]
+};
+
+/* ================= OTHER DATA (bilingual pairs) ================= */
+const TERMS = [
+["الوزارة","Ministry","Ministry of Education and Higher Education.","وزارة التربية والتعليم العالي."],
+["الوزير","Minister","Minister of Education and Higher Education.","وزير التربية والتعليم العالي."],
+["المجلس","Council","The Council of Higher Education.","مجلس التعليم العالي."],
+["اللجنة الفنية الأكاديمية","Technical Academic Committee","Studies files of private institutions on the Council's behalf.","اللجنة المكلفة دراسة الملفات المتعلقة بالمؤسسات الخاصة بتكليف من المجلس."],
+["لجنة الاعتراف والمعادلات","Equivalence Committee","Recognition and equivalence of HE studies and degrees.","لجنة الاعتراف بدراسات التعليم العالي وشهاداته ومعادلتها."],
+["الشهادة الثانوية","Secondary certificate","Lebanese general or technical baccalaureate (or equivalent) giving access to HE.","الشهادة الثانوية العامة أو البكالوريا الفنية اللبنانية أو ما يعادلهما رسمياً."],
+["التعليم العالي","Higher education","Education that follows the secondary certificate.","التعليم الذي يلي حيازة الشهادة الثانوية."],
+["الحرم","Campus","Any main or branch site of academic activity.","كل مقر جغرافي رئيسي أو فرعي تقيمه المؤسسة لمزاولة نشاطها الأكاديمي."],
+["الوحدات الأكاديمية","Academic units","Faculties or institutes.","الكليات أو المعاهد."],
+["الهيئة التعليمية","Teaching staff","Everyone tasked with teaching, supervision or research.","جميع العاملين المكلفين بمهام أكاديمية من تدريس وإشراف وأبحاث."],
+["المقرر","Course","Teaching/learning activities in a subject; basic unit of a program.","مجموعة دروس وأنشطة تختص بمادة معينة، وهو الوحدة الأساسية في البرنامج."],
+["الرصيد","Credit","Unit measuring the academic work a course requires.","الوحدة الأساسية لاحتساب كمية العمل المطلوبة لتحقيق أهداف مقرر."],
+["المنهاج","Curriculum","A program's courses, assessment and exams.","مجموعة مقررات برنامج ونظام التقييم والامتحانات."],
+["البرنامج","Program","Defined path to a degree at a given level.","المسار التعليمي المحدد المؤدي إلى شهادة في اختصاص."],
+["الاختصاص","Specialization","Field forming most of a program, naming the degree.","حقل معرفي تشكّل مقرراته الجزء الأكبر من البرنامج وتحمل الشهادة اسمه."],
+["ضمان الجودة","Quality assurance","Measures improving all elements of HE.","مجموعة التدابير التي تحسّن أداء التعليم وجميع العناصر المؤثرة فيه."],
+["الاعتماد","Accreditation","Recognition of a quality level — institution or program.","الاعتراف بمستوى جودة معين لمؤسسة أو برنامج."],
+["التقييم","Evaluation","Study of an institution or program against criteria.","الآلية المتبعة لدراسة مؤسسة أو برنامج وفق معايير ومؤشرات."],
+["التقييم الذاتي","Self-evaluation","By the institution's internal QA unit.","تقييم تقوم به المؤسسة عبر وحدة ضمان الجودة الداخلية."],
+["التقييم الخارجي","External evaluation","By an independent body, separate from Ministry and institution.","تقييم تتولاه هيئة مستقلة عن الوزارة والمؤسسة."],
+["هيئة التقييم","Evaluation agency","Independent body evaluating institutions or programs.","هيئة مستقلة مهمتها تقييم المؤسسات الخاصة أو برامجها."]
+];
+
+const NUMBERS = [
+ {v:["3","3"],d:["Minimum faculties for a university","الحد الأدنى لعدد كليات الجامعة"],a:5,c:"inst"},
+ {v:["9","9"],d:["Minimum Level-1 specializations for a university","الحد الأدنى لاختصاصات المستوى الأول في الجامعة"],a:5,c:"inst"},
+ {v:["5%","5%"],d:["Operating budget for research (university)","من الموازنة التشغيلية للبحث العلمي"],a:5,c:"fin"},
+ {v:["50 / 70 / 100%","50 / 70 / 100%"],d:["Credits taught by PhD holders at Levels 1 / 2 / 3","الأرصدة التي يدرّسها حملة الدكتوراه في المستويات 1 / 2 / 3"],a:5,c:"fac"},
+ {v:["50%","50%"],d:["Courses covered by full-time faculty","المقررات التي يؤمنها أساتذة متفرغون"],a:5,c:"fac"},
+ {v:["30 : 1","30 : 1"],d:["Maximum students per faculty member","الحد الأقصى للطلاب لكل عضو هيئة تعليمية"],a:5,c:"fac"},
+ {v:["60%","60%"],d:["Lebanese PhD holders among full-time professors","الأساتذة اللبنانيون حملة الدكتوراه من المتفرغين"],a:5,c:"fac"},
+ {v:["40%","40%"],d:["Reduced PhD ratio for technological programs (colleges)","النسبة المخفّضة لحملة الدكتوراه في التعليم التكنولوجي"],a:5,c:"fac"},
+ {v:["3 / 2 / 3 yrs","3 / 2 / 3 سنوات"],d:["Minimum duration of Licence / Master's / Doctorate","الحد الأدنى لمدة الإجازة / الماجستير / الدكتوراه"],a:6,c:"deg"},
+ {v:["1 yr","سنة"],d:["Teaching Diploma after Licence (4 years combined)","دبلوم التعليم بعد الإجازة (4 سنوات مجتمعة)"],a:6,c:"deg"},
+ {v:["3 yrs","3 سنوات"],d:["Term of Council members","مدة عضوية المجلس"],a:14,c:"gov"},
+ {v:["50+ / 15–50 yrs","50+ / 15–50 سنة"],d:["University age electing 2 / 1 Council reps","أقدمية الجامعات التي تنتخب ممثلَين / ممثلاً"],a:14,c:"gov"},
+ {v:["15 + 5 yrs","15 + 5 سنوات"],d:["Teaching + admin/quality experience for Council reps","خبرة التعليم + الإدارة/الجودة لممثلي المؤسسات"],a:14,c:"gov"},
+ {v:["20 yrs","20 سنة"],d:["Experience of the Council's independent experts","خبرة الخبيرين المستقلين في المجلس"],a:14,c:"gov"},
+ {v:["1,500","1500"],d:["Full-time students to nominate a Council rep","عدد الطلاب المطلوب للترشح لعضوية المجلس"],a:15,c:"gov"},
+ {v:["15 yrs · 7 + 3","15 سنة · 7 + 3"],d:["Years of operation and L1 + L2 cohorts to nominate","سنوات التدريس ودفعات المستويين الأول والثاني للترشح"],a:15,c:"gov"},
+ {v:["Monthly","شهرياً"],d:["Minimum Council meeting frequency","الحد الأدنى لاجتماعات المجلس"],a:17,c:"gov"},
+ {v:["2 months","شهران"],d:["Deadline to remedy after a negative report","مهلة استدراك النواقص بعد تقرير سلبي"],a:20,c:"proc"},
+ {v:["6 yrs (½ every 3)","6 سنوات (النصف كل 3)"],d:["Term of TAC and Equivalence Committee experts","مدة عمل خبراء اللجنة الفنية ولجنة المعادلات"],a:21,c:"gov"},
+ {v:["15 days","15 يوماً"],d:["TAC meeting frequency","دورية اجتماعات اللجنة الفنية الأكاديمية"],a:23,c:"gov"},
+ {v:["PhD + 5 yrs","دكتوراه + 5 سنوات"],d:["Program-committee member qualifications","مؤهلات أعضاء اللجان المتخصصة"],a:25,c:"gov"},
+ {v:["≤ 5 yrs","≤ 5 سنوات"],d:["Deadline in the license decree to start","المهلة القصوى في مرسوم الترخيص للمباشرة"],a:41,c:"proc"},
+ {v:["90%","90%"],d:["Lebanese share of non-academic staff","نسبة اللبنانيين من العاملين غير الأكاديميين"],a:44,c:"inst"},
+ {v:["5%","5%"],d:["Tuition revenue for student financial aid","من الأقساط للمساعدات المالية للطلاب"],a:44,c:"fin"},
+ {v:["3 yrs","3 سنوات"],d:["Bank guarantee & proof of capacity","الكفالة المصرفية وإثبات القدرة المالية"],a:44,c:"fin"},
+ {v:["25 yrs","25 سنة"],d:["Minimum land ownership/right of use","الحد الأدنى لمدة حيازة العقار"],a:44,c:"inst"},
+ {v:["10","10"],d:["Master's cohorts before opening a PhD","دفعات الماجستير قبل استحداث الدكتوراه"],a:51,c:"deg"},
+ {v:["6 yrs","6 سنوات"],d:["Periodic audit cycle","دورية التدقيق"],a:55,c:"proc"},
+ {v:["≥ 6 months","≥ 6 أشهر"],d:["Minimum deadline in a warning","الحد الأدنى لمهلة الإنذار"],a:56,c:"proc"},
+ {v:["500–1,000×","500–1000 ضعف"],d:["Fine for teaching without a license (+ prison)","غرامة التعليم دون ترخيص (مع الحبس)"],a:61,c:"pen"},
+ {v:["300× / 100× / 50×","300 / 100 / 50 ضعف"],d:["Fine per violation, Categories 1–2 / 3 / 4","الغرامة عن كل مخالفة للفئات 1–2 / 3 / 4"],a:63,c:"pen"},
+ {v:["3 (+3) yrs","3 (+3) سنوات"],d:["Compliance period for existing institutions","مهلة مطابقة أوضاع المؤسسات القائمة"],a:73,c:"proc"}
+];
+const NCAT={inst:["Institution","المؤسسة"],fin:["Finance","المالية"],fac:["Faculty","الهيئة التعليمية"],deg:["Degrees","الشهادات"],gov:["Governance","الحوكمة"],proc:["Procedure","الإجراءات"],pen:["Penalties","العقوبات"]};
+
+const TASKS = [
+ {t:["Establish a new private institution","إنشاء مؤسسة تعليم عالٍ خاصة"],d:["Who may apply, documents, guarantees, commitments, decree.","من يحق له التقدم، المستندات، الكفالات، التعهدات، المرسوم."],a:[38,39,40,41,42,43,44,45],go:"process:new",ic:'<path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/>'},
+ {t:["Open a faculty, campus or program","استحداث كلية أو حرم أو برنامج"],d:["Files for new faculties, branches, specializations, amendments.","ملفات الكليات والفروع والاختصاصات الجديدة والتعديلات."],a:[46,47,48,49],go:"process:program",ic:'<path d="M12 5v14M5 12h14"/>'},
+ {t:["Launch a Master's or PhD","استحداث ماجستير أو دكتوراه"],d:["Research plan, cohorts required, joint doctorates.","خطة البحث، الدفعات المطلوبة، الدكتوراه المشتركة."],a:[6,11,50,51],go:"process:grad",ic:'<path d="M22 10 12 5 2 10l10 5 10-5zM6 12v5c3 2 9 2 12 0v-5"/>'},
+ {t:["Institution types & thresholds","أنواع المؤسسات والنسب"],d:["University vs college vs technical institute; ratios.","الجامعة والكلية الجامعية والمعهد التقني؛ النسب المطلوبة."],a:[5],go:"numbers",ic:'<path d="M3 3v18h18M7 15l4-4 3 3 5-6"/>'},
+ {t:["Governing bodies","الهيئات الناظمة"],d:["Council, TAC, program & equivalence committees.","المجلس، اللجنة الفنية، اللجان المتخصصة ولجنة المعادلات."],a:[13,21,25,29],go:"bodies",ic:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7"/>'},
+ {t:["Quality, audit & accreditation","الجودة والتدقيق والاعتماد"],d:["Self/external evaluation, 6-year audits, warnings.","التقييم الذاتي والخارجي، التدقيق كل 6 سنوات، الإنذارات."],a:[36,37,54,55,56],go:"process:audit",ic:'<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>'},
+ {t:["Violations & penalties","المخالفات والعقوبات"],d:["Four categories, fines, closure, trusteeship.","أربع فئات، غرامات، إقفال، وصاية."],a:[61,62,63,64,70],go:"penalties",ic:'<path d="M12 3 2 20h20L12 3zM12 10v4M12 17h.01"/>'},
+ {t:["Students' rights","حقوق الطلبة"],d:["Continuity, expression, aid policy, disabilities.","استمرارية البرنامج، حرية التعبير، المساعدات، ذوو الاحتياجات."],a:[60],go:"art:60",ic:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'}
+];
+
+const PROCESSES = {
+ new:{t:["Licensing a new institution","ترخيص مؤسسة جديدة"],s:[
+  [["Check eligibility","التحقق من الأهلية"],["Lebanese civil company/association or religious institution; or accredited foreign HEI opening a branch.","شركة مدنية أو جمعية أو مؤسسة دينية لبنانية؛ أو مؤسسة أجنبية معتمدة تنشئ فرعاً."],[38,39,40]],
+  [["Prepare the file","تحضير الملف"],["MEHE form + legal-person documents + governance, finance, campus and faculty regulations.","أنموذج الوزارة + مستندات الشخص المعنوي + أنظمة الإدارة والمالية والأحرام والهيئة التعليمية."],[42,43,44]],
+  [["Financial proof","الإثبات المالي"],["Audited budget, bank certificate (3 years), bank guarantee = 3 years of operating costs.","موازنة تقديرية مدققة، إفادة مصرفية (3 سنوات)، كفالة مصرفية توازي 3 سنوات تشغيل."],[44]],
+  [["Notarised commitments","التعهدات لدى الكاتب العدل"],["No renting the license, no early teaching, no unlicensed programs, ratios respected.","عدم تأجير الترخيص، عدم المباشرة المبكرة، عدم تعليم اختصاصات غير مرخّصة، احترام النسب."],[45]],
+  [["Pay the fee","تسديد الرسم"],["10× minimum wage + 3× per specialization.","10 أضعاف الحد الأدنى + 3 أضعاف عن كل اختصاص."],[72]],
+  [["Program committees review","دراسة اللجان المتخصصة"],["Faculty and program files studied; reports to the TAC.","دراسة ملفات الكليات والبرامج ورفع التقارير للجنة الفنية."],[24]],
+  [["Technical Academic Committee","اللجنة الفنية الأكاديمية"],["Studies the file; incomplete → 2 months to remedy → final report.","دراسة الملف؛ عند النقص مهلة شهرين ثم تقرير نهائي."],[20]],
+  [["Council recommendation","توصية المجلس"],["The Council recommends to the Minister.","يرفع المجلس توصيته إلى الوزير."],[16]],
+  [["Establishment decree","مرسوم الترخيص"],["Council of Ministers decree; start deadline up to 5 years.","مرسوم في مجلس الوزراء يحدد مهلة المباشرة (5 سنوات كحد أقصى)."],[41]],
+  [["Permission to teach","الإذن بالمباشرة"],["On-site verification; ministerial decision. Without it the license lapses.","كشف ميداني وقرار وزاري؛ وإلا يسقط الترخيص."],[20,41,65]]]},
+ program:{t:["New faculty, campus or specialization","استحداث كلية أو حرم أو اختصاص"],s:[
+  [["Identify the request","تحديد نوع الطلب"],["New faculty (Art. 46), campus (Art. 47), specialization or Level 2/3 (Art. 48).","كلية جديدة (م 46)، حرم إضافي (م 47)، اختصاص أو مستوى ثانٍ/ثالث (م 48)."],[46,47,48]],
+  [["Assemble documents","تجميع المستندات"],["Regulations, campus documents, staff qualifications, curricula, equipment.","الأنظمة، مستندات الحرم، مؤهلات الهيئة التعليمية، المناهج والتجهيزات."],[44,46,47,48]],
+  [["Financial proof","الإثبات المالي"],["Bank certificate for 3 years + bank guarantee.","إفادة مصرفية لثلاث سنوات + كفالة مصرفية."],[46,47,48]],
+  [["Pay the fee","تسديد الرسم"],["5× per new specialization/level; 10× + 3× per specialization for a branch.","5 أضعاف لكل اختصاص أو مستوى؛ 10 + 3 أضعاف لكل اختصاص للفرع."],[72]],
+  [["Program committee review","دراسة اللجنة المتخصصة"],["Study + field visit; negative → 2 months to remedy.","دراسة وكشف ميداني؛ التقرير السلبي يمنح شهرين."],[24]],
+  [["TAC → Council","اللجنة الفنية ← المجلس"],["Recommendation; program must fit the faculty's fields.","التوصية؛ يجب أن يدخل البرنامج في ميادين الكلية."],[16,20]],
+  [["Permission to teach","الإذن بالمباشرة"],["Visits continue until the first cohort graduates.","تستمر الزيارات حتى تخريج الدفعة الأولى."],[20,24]]]},
+ grad:{t:["Master's or Doctoral program","برنامج ماجستير أو دكتوراه"],s:[
+  [["General conditions","الشروط العامة"],["Including PhD-teaching ratios: 70% (Master's), 100% (PhD).","ومنها نسب حملة الدكتوراه: 70% للماجستير و100% للدكتوراه."],[5,48]],
+  [["Research development plan","خطة تنمية البحث"],["Human and material resources for research.","الإمكانات البشرية والمادية للبحث."],[50,51]],
+  [["Admission & graduation rules","نظام القبول والتخرج"],["Dedicated regulations for the level.","نظام خاص بالمستوى."],[50,51]],
+  [["PhD only: track record","للدكتوراه: السجل السابق"],["10 annual Master's cohorts graduated. Joint PhDs allowed.","تخريج عشر دفعات سنوية من الماجستير؛ يجوز البرنامج المشترك."],[51]],
+  [["Submit & review","التقديم والدراسة"],["Program committee → TAC → Council; detailed conditions by decree.","اللجنة المتخصصة ← اللجنة الفنية ← المجلس؛ الشروط التفصيلية بمرسوم."],[11,48,50]]]},
+ audit:{t:["Quality, audit & enforcement","الجودة والتدقيق والملاحقة"],s:[
+  [["Self-evaluation","التقييم الذاتي"],["Internal QA units and self-evaluation systems.","وحدات ضمان الجودة الداخلية وأنظمة التقييم الذاتي."],[36,44,45]],
+  [["External evaluation & accreditation","التقييم الخارجي والاعتماد"],["At own expense — institutional or program accreditation.","على نفقة المؤسسة — اعتماد مؤسسي أو للبرامج."],[36,37]],
+  [["Periodic audit","التدقيق الدوري"],["TAC audit every 6 years.","تدقيق اللجنة الفنية كل ست سنوات."],[55]],
+  [["Council review","دراسة المجلس"],["Breach → warning with ≥ 6 months.","عند المخالفة إنذار بمهلة لا تقل عن ستة أشهر."],[56,62]],
+  [["Penalties","العقوبات"],["Category 1–4 sanctions; trusteeship if governance collapses.","عقوبات الفئات 1–4؛ الوصاية عند تعذّر الإدارة."],[63,64]]]}
+};
+
+const BODIES = [
+ {t:["Council of Higher Education","مجلس التعليم العالي"],arts:[13,14,15,16,17,18],chair:["Minister of Education & HE","وزير التربية والتعليم العالي"],meet:["At least monthly","مرة في الشهر على الأقل"],term:["3 years (non-ex-officio)","3 سنوات (لغير الأعضاء بحكم الوظيفة)"],m:[
+  [1,["Director General of Higher Education","المدير العام للتعليم العالي"]],[1,["State Council judge","قاضٍ من مجلس شورى الدولة"]],[1,["Lebanese University president or delegated dean","رئيس الجامعة اللبنانية أو عميد ينتدبه"]],[3,["Private institution reps (2 + 1)","ممثلو المؤسسات الخاصة (2 + 1)"]],[2,["Independent HE experts","خبيران مستقلان"]],["±",["Head(s) of relevant professional order(s)","نقيب أو نقباء المهن المعنية"]]]},
+ {t:["Technical Academic Committee","اللجنة الفنية الأكاديمية"],arts:[19,20,21,22,23],chair:["Director General of HE","المدير العام للتعليم العالي"],meet:["Every 15 days","كل خمسة عشر يوماً"],term:["6 years, half renewed every 3","6 سنوات، يُجدَّد النصف كل 3"],m:[
+  [1,["State Council judge","قاضٍ من مجلس شورى الدولة"]],[4,["Experts from private institutions","خبراء من المؤسسات الخاصة"]],[3,["Experts from the Lebanese University","خبراء من الجامعة اللبنانية"]],[2,["Unaffiliated experts","خبيران غير مرتبطين"]]]},
+ {t:["Program Committees","اللجان المتخصصة بالبرامج"],arts:[24,25,26,27],chair:["One expert as coordinator","أحد الخبراء منسقاً"],meet:["As needed, incl. field visits","عند الحاجة مع زيارات ميدانية"],term:["Expert list revised every 3 years","تُراجع اللائحة كل 3 سنوات"],m:[
+  [3,["Experts in the specialization (PhD + 5 yrs)","خبراء في الاختصاص (دكتوراه + 5 سنوات)"]],["±",["Professional order rep","ممثل النقابة المعنية"]]]},
+ {t:["Equivalence Committee","لجنة المعادلات"],arts:[28,29,30,31,32],chair:["Director General of HE","المدير العام للتعليم العالي"],meet:["Weekly","أسبوعياً"],term:["6 years, half renewed every 3","6 سنوات، يُجدَّد النصف كل 3"],m:[
+  [1,["State Council judge","قاضٍ من مجلس شورى الدولة"]],[2,["Lebanese University experts","خبيران من الجامعة اللبنانية"]],[4,["Experts from private institutions","خبراء من المؤسسات الخاصة"]]]}
+];
+
+const PEN = [
+ {c:1,sev:["Most severe","الأشد"],items:[["Teaching before permission to start","التدريس قبل الحصول على الإذن بالمباشرة"],["Renting out the license","تأجير الترخيص"],["Name not matching the license decree","استخدام اسم لا ينطبق مع مرسوم الترخيص"]],s:[["Immediate closure until fixed","الإقفال الفوري حتى إزالة المخالفة"],["Fine 300× minimum wage per violation","غرامة 300 ضعف الحد الأدنى عن كل مخالفة"],["If not fixed: license revoked by decree","عند عدم الإزالة: إلغاء الترخيص بمرسوم"]]},
+ {c:2,sev:["Severe","شديدة"],items:[["Unlicensed campus","التدريس في حرم غير مرخّص"],["Unlicensed faculties","التدريس في كليات غير مرخّصة"],["Unlicensed degree levels","التدريس في مستويات غير مرخّصة"],["Unlicensed specializations","التدريس في اختصاصات غير مرخّصة"]],s:[["Immediate halt","وقف العمل فوراً"],["Fine 300× per violation (doubled on repeat)","غرامة 300 ضعف عن كل مخالفة (تضاعف عند التكرار)"],["Ban on new students for one year","منع استقبال طلاب جدد لعام دراسي"],["Then: Council trusteeship until students graduate","ثم: الوضع تحت وصاية المجلس حتى تخريج الطلاب"]]},
+ {c:3,sev:["Moderate","متوسطة"],items:[["Moving a campus without approval","نقل الحرم دون موافقة"],["Breaching rules on appointing president, deans, senior staff","مخالفة أنظمة تعيين الرئيس والعمداء وكبار العاملين"],["Irregular admissions","قبول الطلاب خلافاً للشروط"],["Enabling foreign institutions to grant degrees","تمكين مؤسسات أجنبية من منح شهادات"],["Substantive program changes without approval","تغييرات جوهرية في البرامج دون موافقة"],["Breaching faculty/space ratios","مخالفة النسب المئوية للهيئة التعليمية والمساحات"],["Non-independent buildings","عدم استقلالية الأبنية"],["Not cooperating with committees","عدم التعاون مع اللجان"]],s:[["Warning + fine 100× per violation","إنذار وغرامة 100 ضعف عن كل مخالفة"],["Fine doubled on repeat","تضاعف الغرامة عند التكرار"],["Ban on new students for a year, renewed while it persists","منع استقبال طلاب جدد لسنة ويتجدد مع استمرار المخالفة"]]},
+ {c:4,sev:["Other","أخرى"],items:[["Any other breach of this law","سائر المخالفات لأحكام هذا القانون"]],s:[["Warning + fine 50× per violation","إنذار وغرامة 50 ضعفاً عن كل مخالفة"],["Fine doubled on repeat","تضاعف الغرامة عند التكرار"]]}
+];
+const OTHER_PEN=[
+ [61,["Delivering HE leading to a degree without any license","إسداء تعليم عالٍ يؤدي إلى شهادة دون ترخيص"],["Closure · prison 3 months–1 year · fine 500–1,000× minimum wage","إقفال · حبس من 3 أشهر إلى سنة · غرامة 500–1000 ضعف"]],
+ [62,["Breach or loss of a license condition","مخالفة شروط الترخيص أو فقدان أحدها"],["TAC verification → warning ≥ 6 months → penalties","تحقق اللجنة الفنية ← إنذار ≥ 6 أشهر ← عقوبات"]],
+ [56,["Breach found in periodic audit","مخالفة يكشفها التدقيق الدوري"],["Warning ≥ 6 months → penalties","إنذار ≥ 6 أشهر ← عقوبات"]],
+ [64,["Collapse of the license holder or governance","زوال صاحب الترخيص أو تعذّر الإدارة"],["Council trusteeship; memberships frozen","الوصاية وتجميد العضوية"]],
+ [70,["Officials issuing building permits or utility connections illegally","مخالفة الموظفين لأحكام رخص البناء والخدمات"],["Prison 3 months–1 year and/or fine 50–100×","حبس من 3 أشهر إلى سنة و/أو غرامة 50–100 ضعف"]],
+ [65,["No permission to teach within the decree deadline","عدم الحصول على الإذن بالمباشرة ضمن المهلة"],["License lapses (one extension request allowed)","سقوط الترخيص (يجوز طلب تمديد واحد)"]],
+ [73,["Non-compliance after the transition period","عدم المطابقة بعد المهلة الانتقالية"],["Measures under this law","الإجراءات المنصوص عليها في القانون"]]
+];
+
+const FEETYPES={est:[[10,3],["Establish a university / college / institute / branch","إنشاء جامعة / كلية / معهد / فرع جغرافي"]],startinst:[[10,3],["Permission to start teaching — institution or branch","الإذن بالمباشرة — مؤسسة أو فرع"]],startspec:[[0,5],["Permission to start teaching — specialization","الإذن بالمباشرة — اختصاص"]],newspec:[[0,5],["New specialization or educational level","استحداث اختصاص أو مستوى تعليمي"]],recog:[[0,3],["Recognition / renewal of recognition of a degree","الاعتراف أو تجديد الاعتراف بشهادة"]]};
+
+const RAT={why:[
+ ["The 1961 law set no objectives for HE, no evaluation of institutions or programs, and no rights for faculty, students or staff.","خلا قانون 1961 من أي أهداف للتعليم العالي أو تقييم للمؤسسات والبرامج أو بيان لحقوق الأساتذة والطلبة والعاملين."],
+ ["Since the mid-1990s the sector grew sharply in institutions, students, specializations and spread, with new names for institutions and degrees.","شهد القطاع منذ منتصف التسعينات نمواً كبيراً في المؤسسات والطلبة والاختصاصات والانتشار، مع تسميات جديدة للمؤسسات والشهادات."],
+ ["Ambiguities: status of technical institutes; colleges licensed separately from universities; boards not matching the law; no degree levels or transfer rules.","التباسات: موقع المعاهد الفنية؛ كليات منفصلة عن الجامعات؛ مجالس إدارة لا تطابق القانون؛ غياب مستويات الشهادات وشروط الانتقال."],
+ ["Licensing conditions only covered the applicant, and consulting all university presidents became impractical.","اقتصرت شروط الترخيص على طالبه، وأصبح استطلاع رأي رؤساء الجامعات غير ممكن."],
+ ["Only a Licence was required for presidents and faculty, unlike international norms requiring a doctorate.","كان يُكتفى بالإجازة لرؤساء الجامعات والهيئة التعليمية، خلافاً للأعراف العالمية التي تشترط الدكتوراه."]],
+ what:[
+ ["Objectives for private HE: development, social integration, knowledge economy, research, lifelong learning.","أهداف التعليم العالي الخاص: التنمية، الاندماج الاجتماعي، اقتصاد المعرفة، البحث، التعليم المستمر."],
+ ["Audit, evaluation and recognition mechanisms for quality assurance.","آليات التدقيق والتقييم والاعتراف بالشهادات لضمان الجودة."],
+ ["A credit system for flexibility and student mobility; modern curricula frameworks; unified degree names.","نظام الأرصدة لتأمين المرونة وحراك الطلاب؛ إطار حديث للمناهج؛ توحيد تسميات الشهادات."],
+ ["A broader Council and clear mechanisms for the Technical Academic Committee.","توسيع التمثيل في مجلس التعليم العالي وآليات واضحة للجنة الفنية الأكاديمية."],
+ ["An Equivalence Committee focused on foreign degrees and studies.","حصر دور لجنة المعادلات أساساً في الشهادات والدراسات من الخارج."]]};
+
+/* ================= STATE & HELPERS ================= */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const ALL=Object.keys(A).map(Number);
+const loc={}; PARTS.forEach(p=>p.chapters.forEach(c=>c.arts.forEach(n=>loc[n]={p,c})));
+let LANG="en", BOTH=false;
+try{LANG=localStorage.getItem("law285_lang")||"en"; BOTH=localStorage.getItem("law285_both")==="1"}catch(e){}
+const L=(pair)=>Array.isArray(pair)?pair[LANG==="ar"?1:0]:pair;
+const T=k=>L(UI[k]);
+const isAr=()=>LANG==="ar";
+const ar2=(n)=>n; // keep Western digits for clarity in both languages
+const strip=h=>h.replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim();
+const esc=s=>String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+const norm=s=>s.toLowerCase().replace(/[ًٌٍَُِّْـ]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي");
+const tagL=t=>isAr()?(TAGAR[t]||t):t;
+const artTitle=n=>isAr()?A[n][1]:A[n][0];
+const artAlt=n=>isAr()?A[n][0]:A[n][1];
+const artBody=n=>isAr()?A[n][5]:A[n][4];
+const partLabel=p=>isAr()?`الباب ${ORD_AR[p.no]}`:`Part ${p.no}`;
+const chLabel=c=>isAr()?`الفصل ${c.no}`:`Ch. ${c.no}`;
+let saved=[]; try{saved=JSON.parse(localStorage.getItem("law285_saved")||"[]")}catch(e){}
+const persist=()=>{try{localStorage.setItem("law285_saved",JSON.stringify(saved))}catch(e){} $("#savedCount").textContent=saved.length||""};
+const artBtn=n=>`<button class="artlink" data-art="${n}">${T("art")} ${n}</button>`;
+const ico=p=>`<svg class="i" viewBox="0 0 24 24">${p}</svg>`;
+const altLang=()=>isAr()?"en":"ar";
+
+/* ================= TREE ================= */
+function buildTree(){
+  const open=$$(".tree details[open]").map(d=>d.dataset.part);
+  $("#tree").innerHTML=PARTS.map(p=>`<details data-part="${p.no}" ${open.includes(String(p.no))?"open":""}><summary>${ico('<path d="m9 6 6 6-6 6"/>').replace('class="i"','class="i chev"')}<span><span class="part-no">${partLabel(p)}</span>${L([p.en,p.ar])}</span></summary>
+   ${p.chapters.map(c=>`${c.no?`<div class="ch">${chLabel(c)} · ${L([c.en,c.ar])}</div>`:""}${c.arts.map(n=>`<button class="art" data-art="${n}"><b>${n}</b><span>${artTitle(n)}</span></button>`).join("")}`).join("")}</details>`).join("");
+}
+
+/* ================= VIEWS ================= */
+function vHome(){
+  const total=ALL.length;
+  $("#v-home").innerHTML=`
+  <div class="card hero"><div>
+    <div class="alt" lang="${altLang()}">${T("heroAlt")}</div>
+    <h2>${T("heroTitle")}</h2><p>${T("heroText")}</p></div>
+    <div class="meta"><div class="m"><b>${total}</b><span>${T("articles")}</span></div><div class="m"><b>8</b><span>${T("parts")}</span></div><div class="m"><b>16</b><span>${T("chapters")}</span></div><div class="m"><b>4</b><span>${T("bodiesN")}</span></div></div>
+  </div>
+  <h3 class="sec">${T("needTo")}</h3>
+  <div class="grid g4">${TASKS.map(t=>`<button class="task" data-go="${t.go}"><span class="ic">${ico(t.ic)}</span><h4>${L(t.t)}</h4><p>${L(t.d)}</p><span class="arts">${T("arts")} ${t.a.join(isAr()?"، ":", ")}</span></button>`).join("")}</div>
+  <h3 class="sec">${T("structure")}</h3>
+  <div class="card">${PARTS.map(p=>{const arts=p.chapters.flatMap(c=>c.arts);return `<div class="partrow" data-art="${arts[0]}" tabindex="0" role="button"><div class="no">${isAr()?"الباب "+p.no:"PART "+p.no}</div><div><h4>${L([p.en,p.ar])}</h4><div class="alt" lang="${altLang()}">${isAr()?p.en:p.ar}</div><div class="bar"><i style="width:${Math.min(100,Math.max(4,arts.length/total*300))}%"></i></div></div><div class="rng">${T("arts")} ${arts[0]}${arts.length>1?"–"+arts[arts.length-1]:""}<br><span style="font-size:12px">${arts.length} ${isAr()?(arts.length>1?"مواد":"مادة"):(arts.length>1?"articles":"article")}</span></div></div>`}).join("")}</div>
+  <div class="note">${T("disclaimer")}</div>`;
+}
+
+let curArt=null;
+function vArticle(n){
+  curArt=n;
+  const [,,pg,tags]=A[n]; const {p,c}=loc[n];
+  const i=ALL.indexOf(n), prev=ALL[i-1], next=ALL[i+1];
+  const rel=ALL.filter(x=>x!==n).map(x=>[x,A[x][3].filter(t=>tags.includes(t)).length]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const sib=c.arts.filter(x=>x!==n);
+  const isSaved=saved.includes(n);
+  const bodyHtml=BOTH
+   ? `<div class="both"><div class="col-en" lang="en" dir="ltr"><div class="colh">English</div>${A[n][4]}</div><div class="col-ar" lang="ar" dir="rtl"><div class="colh">العربية</div>${A[n][5]}</div></div>`
+   : artBody(n);
+  const back='<path d="m15 18-6-6 6-6"/>', fwd='<path d="m9 18 6-6-6-6"/>';
+  $("#v-article").innerHTML=`
+  <div class="crumbs"><button data-go="home">${T("overview")}</button>›<span>${partLabel(p)}: ${L([p.en,p.ar])}</span>${c.no?`›<span>${chLabel(c)}: ${L([c.en,c.ar])}</span>`:""}</div>
+  <div class="reader"><div>
+    <article class="card art-card">
+      <div class="art-head"><div><span class="art-no">Article ${n} · المادة ${n}</span><h2>${artTitle(n)}</h2><div class="alt" lang="${altLang()}">${artAlt(n)}</div></div>
+       <div class="actions"><button class="iconbtn star ${isSaved?"on":""}" id="saveBtn" aria-label="${T(isSaved?"unsave":"save")}" aria-pressed="${isSaved}">${ico('<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>')}</button>
+       <button class="iconbtn" id="copyBtn" aria-label="${T("copy")}">${ico('<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>')}</button>
+       <button class="iconbtn" onclick="window.print()" aria-label="${T("print")}">${ico('<path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z"/>')}</button></div></div>
+      <div class="viewmode" role="group"><button data-both="0" aria-pressed="${!BOTH}">${T("vm_one")}</button><button data-both="1" aria-pressed="${BOTH}">${T("vm_both")} · EN | ع</button></div>
+      <div class="art-body">${bodyHtml}</div>
+      <div class="tags">${tags.map(t=>`<button class="tag" data-q="${esc(tagL(t))}">#${tagL(t)}</button>`).join("")}</div>
+    </article>
+    <div class="pager">
+      <button class="btn" ${prev?`data-art="${prev}"`:"disabled"}><svg class="i flip" viewBox="0 0 24 24">${back}</svg>${prev?`${T("art")} ${prev} · ${artTitle(prev)}`:T("start")}</button>
+      <button class="btn primary" ${next?`data-art="${next}"`:"disabled"}>${next?`${T("art")} ${next} · ${artTitle(next)}`:T("end")}<svg class="i flip" viewBox="0 0 24 24">${fwd}</svg></button>
+    </div></div>
+   <aside>
+    <div class="card aside-card"><h5>${T("source")}</h5><div style="font-size:14px">${T("pdfPage")} <b>${pg}</b> ${T("of")} 34<br><span style="color:var(--muted-fg);font-size:13px">${T("keys")}</span></div></div>
+    ${sib.length?`<div class="card aside-card"><h5>${T("sameCh")}</h5>${sib.map(x=>`<button class="rel" data-art="${x}"><b>${x}</b>${artTitle(x)}</button>`).join("")}</div>`:""}
+    ${rel.length?`<div class="card aside-card"><h5>${T("related")}</h5>${rel.map(([x])=>`<button class="rel" data-art="${x}"><b>${x}</b>${artTitle(x)}</button>`).join("")}</div>`:""}
+   </aside></div>`;
+  $("#saveBtn").onclick=()=>{saved=saved.includes(n)?saved.filter(x=>x!==n):[...saved,n].sort((a,b)=>a-b);persist();vArticle(n)};
+  $("#copyBtn").onclick=()=>{const u=location.href.split("#")[0]+"#art-"+n;try{navigator.clipboard.writeText(u);$("#copyBtn").setAttribute("aria-label",T("copied"))}catch(e){}};
+  $$(".tree .art").forEach(b=>b.classList.toggle("active",+b.dataset.art===n));
+  const d=document.querySelector(`.tree details[data-part="${p.no}"]`); if(d) d.open=true;
+  const act=document.querySelector(`.tree .art[data-art="${n}"]`); if(act) act.scrollIntoView({block:"nearest"});
+}
+
+function vSearch(q){
+  const nq=norm(q.trim()); const words=nq.split(/\s+/).filter(Boolean);
+  const res=ALL.map(n=>{const [en,ar,,tags,be,ba]=A[n];const tagsAll=tags.concat(tags.map(t=>TAGAR[t]||""));const hay=norm(`${n} ${en} ${ar} ${tagsAll.join(" ")} ${strip(be)} ${strip(ba)}`);
+    let score=0; for(const w of words){ if(!hay.includes(w)) return null; if(norm(en+" "+ar).includes(w))score+=5; if(tagsAll.some(t=>norm(t).includes(w)))score+=3; score+=1;} if(/^\d+$/.test(nq)&&+nq===n)score+=50; return [n,score]}).filter(Boolean).sort((a,b)=>b[1]-a[1]);
+  const hl=t=>{let s=esc(t);words.forEach(w=>{if(w.length<2)return;s=s.replace(new RegExp("("+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","gi"),"<mark>$1</mark>")});return s};
+  const snip=n=>{let t=strip(artBody(n)); let i=norm(t).indexOf(words[0]||""); if(i<0){t=strip(isAr()?A[n][4]:A[n][5]);i=norm(t).indexOf(words[0]||"")} const st=Math.max(0,i-60);return (st?"…":"")+t.slice(st,st+180)+"…"};
+  $("#v-search").innerHTML=`<h2 class="title">${T("results")}</h2><p class="lead">${res.length} — ${T("matching")} «${esc(q)}»</p>
+  <div class="card">${res.length?res.map(([n])=>`<div class="result" data-art="${n}" tabindex="0" role="button"><h4><span class="artlink" style="margin-inline-end:8px">${T("art")} ${n}</span>${hl(artTitle(n))} <span lang="${altLang()}" style="color:var(--muted-fg);font-size:14px">· ${hl(artAlt(n))}</span></h4><p>${hl(snip(n))}</p></div>`).join(""):`<div class="empty">${T("nores")}</div>`}</div>`;
+}
+
+let curProc="new";
+function vProcess(k){
+  if(k&&PROCESSES[k]) curProc=k; const P=PROCESSES[curProc];
+  $("#v-process").innerHTML=`<h2 class="title">${T("nav_process")}</h2><p class="lead">${T("procLead")}</p>
+  <div class="tabs" role="tablist">${Object.entries(PROCESSES).map(([key,v])=>`<button role="tab" aria-selected="${key===curProc}" data-proc="${key}">${L(v.t)}</button>`).join("")}</div>
+  <div>${P.s.map((s,i)=>`<div class="step ${i===P.s.length-1?"end":""}"><div class="dot">${i+1}</div><div class="card box"><h4>${L(s[0])}</h4><p>${L(s[1])}</p>${s[2].map(a=>`<button class="chip" data-art="${a}">${T("art")} ${a}</button>`).join("")}</div></div>`).join("")}</div>`;
+}
+
+function vBodies(){
+  const flow=[[["Program Committees","اللجان المتخصصة"],["Study files & visit sites","دراسة الملفات والزيارات"],24],[["Technical Academic Committee","اللجنة الفنية الأكاديمية"],["Consolidates & reports","التدقيق ورفع التقارير"],20],[["Council of Higher Education","مجلس التعليم العالي"],["Recommends / decides","التوصية / القرار"],16],[["Minister / Council of Ministers","الوزير / مجلس الوزراء"],["Decision or decree","قرار أو مرسوم"],41]];
+  $("#v-bodies").innerHTML=`<h2 class="title">${T("nav_bodies")}</h2><p class="lead">${T("bodiesLead")}</p>
+  <div class="grid g2">${BODIES.map(b=>`<div class="card body-card"><h4>${L(b.t)}</h4><div class="alt" lang="${altLang()}">${isAr()?b.t[0]:b.t[1]}</div>
+   <ul class="members">${b.m.map(m=>`<li><span class="ct">${m[0]}</span>${L(m[1])}</li>`).join("")}</ul>
+   <dl class="kv"><dt>${T("chair")}</dt><dd>${L(b.chair)}</dd><dt>${T("meets")}</dt><dd>${L(b.meet)}</dd><dt>${T("term")}</dt><dd>${L(b.term)}</dd></dl>
+   <div style="margin-top:12px">${b.arts.map(a=>`<button class="chip" data-art="${a}">${T("art")} ${a}</button>`).join("")}</div></div>`).join("")}</div>
+  <h3 class="sec">${T("flow")}</h3>
+  <div class="card" style="padding:18px;font-size:15px"><div class="grid g4" style="text-align:center">
+   ${flow.map((x,i)=>`<div style="padding:14px;border-radius:9px;background:${i===3?"var(--primary)":"var(--muted)"};color:${i===3?"var(--card)":"inherit"}"><b>${L(x[0])}</b><div style="font-size:13px;opacity:.8">${L(x[1])}</div><button class="chip" data-art="${x[2]}" style="margin-top:8px">${T("art")} ${x[2]}</button></div>`).join("")}
+  </div><p style="margin:14px 0 0;color:var(--muted-fg);font-size:14px">${T("flowNote")}</p></div>`;
+}
+
+let numFilter="all";
+function vNumbers(){
+  const cats=["all",...new Set(NUMBERS.map(x=>x.c))];
+  const rows=NUMBERS.filter(x=>numFilter==="all"||x.c===numFilter);
+  $("#v-numbers").innerHTML=`<h2 class="title">${T("nav_numbers")}</h2><p class="lead">${T("numLead")}</p>
+  <div class="tabs" role="tablist">${cats.map(c=>`<button role="tab" aria-selected="${c===numFilter}" data-nf="${c}">${c==="all"?T("all"):L(NCAT[c])}</button>`).join("")}</div>
+  <div class="card tbl-wrap"><table class="tbl"><thead><tr><th>${T("value")}</th><th>${T("governs")}</th><th>${T("area")}</th><th>${T("source")}</th></tr></thead><tbody>
+  ${rows.map(x=>`<tr><td class="big">${L(x.v)}</td><td>${L(x.d)}</td><td><span class="chip" style="margin:0">${L(NCAT[x.c])}</span></td><td>${artBtn(x.a)}</td></tr>`).join("")}
+  </tbody></table></div>`;
+}
+
+function vPenalties(){
+  const col=["","var(--danger)","#EA580C","var(--warn)","var(--secondary)"];
+  $("#v-penalties").innerHTML=`<h2 class="title">${T("nav_pen")}</h2><p class="lead">${T("penLead")}</p>
+  <div class="grid g2">${PEN.map(p=>`<div class="card pen c${p.c}"><div class="sev" style="color:${col[p.c]}">${L(p.sev)}</div><h4>${T("cat")} ${p.c}</h4><ul>${p.items.map(i=>`<li>${L(i)}</li>`).join("")}</ul><div class="sanction"><b>${T("sanctions")}</b><ol>${p.s.map(i=>`<li>${L(i)}</li>`).join("")}</ol></div><div style="margin-top:10px">${artBtn(63)}</div></div>`).join("")}</div>
+  <h3 class="sec">${T("otherSan")}</h3>
+  <div class="card tbl-wrap"><table class="tbl"><thead><tr><th>${T("situation")}</th><th>${T("consequence")}</th><th>${T("source")}</th></tr></thead><tbody>
+   ${OTHER_PEN.map(o=>`<tr><td>${L(o[1])}</td><td>${L(o[2])}</td><td>${artBtn(o[0])}</td></tr>`).join("")}
+  </tbody></table></div><div class="note">${T("penNote")}</div>`;
+}
+
+let feeState={mw:"",rt:"est",ns:1};
+function vFees(){
+  $("#v-fees").innerHTML=`<h2 class="title">${T("nav_fees")}</h2><p class="lead">${T("feesLead")}</p>
+  <div class="calc"><div class="card" style="padding:20px">
+   <div class="field"><label class="f" for="mw">${T("mw")}</label><input id="mw" type="number" min="0" step="1000" value="${feeState.mw}" placeholder="${T("mwPh")}" dir="ltr"><div class="f-help">${T("mwHelp")}</div></div>
+   <div class="field"><label class="f" for="rt">${T("rtype")}</label><select id="rt">${Object.entries(FEETYPES).map(([k,v])=>`<option value="${k}" ${k===feeState.rt?"selected":""}>${L(v[1])}</option>`).join("")}</select></div>
+   <div class="field"><label class="f" for="ns">${T("nspec")}</label><input id="ns" type="number" min="0" value="${feeState.ns}" dir="ltr"></div>
+  </div><div class="card" style="padding:20px">
+   <div style="font-size:13px;color:var(--muted-fg);font-weight:700">${T("est")}</div>
+   <div class="total" id="tot" aria-live="polite">—</div><div class="breakdown" id="brk"></div>
+   <div class="callout" style="margin-top:18px">${T("feeNote")} ${artBtn(72)}</div></div></div>`;
+  const calc=()=>{feeState={mw:$("#mw").value,rt:$("#rt").value,ns:$("#ns").value};
+    const mw=+feeState.mw||0, ns=Math.max(0,+feeState.ns||0), f=FEETYPES[feeState.rt][0], mult=f[0]+f[1]*ns;
+    $("#tot").innerHTML=mw?`<span dir="ltr">${(mult*mw).toLocaleString("en-US")}</span> ${T("lbp")}`:`${mult}${T("xmw")}`;
+    $("#brk").innerHTML=`${f[0]?`${f[0]}${T("base")} + `:""}${f[1]} × ${ns} ${T("specs")} = <b>${mult}${T("xmw")}</b>`;};
+  ["mw","rt","ns"].forEach(id=>$("#"+id).addEventListener("input",calc)); calc();
+}
+
+function vTerms(){
+  $("#v-terms").innerHTML=`<h2 class="title">${T("nav_terms")}</h2><p class="lead">${T("termsLead")}</p>
+  <div class="terms">${TERMS.map((t,i)=>`<div class="card term"><div class="n">${i+1}. ${isAr()?t[0]:t[1]}</div><div class="alt" lang="${altLang()}">${isAr()?t[1]:t[0]}</div><p>${isAr()?t[3]:t[2]}</p></div>`).join("")}</div>
+  <div style="margin-top:16px">${artBtn(1)}</div>`;
+}
+
+function vRationale(){
+  $("#v-rationale").innerHTML=`<h2 class="title">${T("nav_rat")}</h2><p class="lead">${T("ratLead")}</p>
+  <div class="grid g2 rat">
+   <div class="card" style="padding:20px"><h4 style="margin-top:0">${T("why")}</h4><ul>${RAT.why.map(x=>`<li>${L(x)}</li>`).join("")}</ul></div>
+   <div class="card" style="padding:20px"><h4 style="margin-top:0">${T("what")}</h4><ol>${RAT.what.map(x=>`<li>${L(x)}</li>`).join("")}</ol></div></div>`;
+}
+
+function vSaved(){
+  $("#v-saved").innerHTML=`<h2 class="title">${T("nav_saved")}</h2><p class="lead">${T("savedLead")}</p>
+  <div class="card">${saved.length?saved.map(n=>`<div class="result" data-art="${n}" tabindex="0" role="button"><h4><span class="artlink" style="margin-inline-end:8px">${T("art")} ${n}</span>${artTitle(n)}</h4><p lang="${altLang()}">${artAlt(n)}</p></div>`).join(""):`<div class="empty">${T("noSaved")}</div>`}</div>`;
+}
+
+/* ================= LANGUAGE ================= */
+function applyLang(){
+  const h=document.documentElement; h.lang=LANG; h.dir=isAr()?"rtl":"ltr";
+  $$("[data-i18n]").forEach(el=>el.innerHTML=T(el.dataset.i18n));
+  $$("[data-i18n-aria]").forEach(el=>el.setAttribute("aria-label",T(el.dataset.i18nAria)));
+  $("#q").placeholder=T("search"); $("#q").setAttribute("aria-label",T("search"));
+  $("#side").setAttribute("aria-label",T("fulltext"));
+  $$(".langsw button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===LANG));
+  document.title=isAr()?"قانون التعليم العالي رقم 285/2014":"Law 285/2014 · Higher Education Law Explorer";
+  buildTree();
+}
+function setLang(l){LANG=l;try{localStorage.setItem("law285_lang",l)}catch(e){} applyLang(); route();}
+
+/* ================= ROUTER ================= */
+const renders={home:vHome,process:()=>vProcess(),bodies:vBodies,numbers:vNumbers,penalties:vPenalties,fees:vFees,terms:vTerms,rationale:vRationale,saved:vSaved};
+function show(view){ $$(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+view)); $$(".navlink").forEach(b=>b.toggleAttribute("aria-current",b.dataset.go===view)); if(view!=="article") $$(".tree .art").forEach(b=>b.classList.remove("active")); $("#side").classList.remove("open"); }
+let lastHash=null;
+function route(){
+  const h=decodeURIComponent(location.hash.slice(1))||"home";
+  if(h!==lastHash){$("#main").scrollTop=0; lastHash=h;}
+  if(h.startsWith("art-")){const n=+h.slice(4); if(A[n]){vArticle(n);show("article");return}}
+  if(h.startsWith("q=")){vSearch(h.slice(2));show("search");return}
+  if(h.startsWith("process:")){vProcess(h.split(":")[1]);show("process");return}
+  if(renders[h]){renders[h]();show(h)} else {vHome();show("home")}
+}
+window.addEventListener("hashchange",route);
+
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-art],[data-go],[data-q],[data-proc],[data-nf],[data-lang],[data-both]"); if(!t) return;
+  if(t.dataset.lang){setLang(t.dataset.lang)}
+  else if(t.dataset.both!==undefined){BOTH=t.dataset.both==="1";try{localStorage.setItem("law285_both",BOTH?"1":"0")}catch(e){} vArticle(curArt)}
+  else if(t.dataset.art){location.hash="art-"+t.dataset.art}
+  else if(t.dataset.go){const g=t.dataset.go; location.hash=g.startsWith("art:")?"art-"+g.slice(4):g}
+  else if(t.dataset.q){$("#q").value=t.dataset.q;location.hash="q="+encodeURIComponent(t.dataset.q)}
+  else if(t.dataset.proc){location.hash="process:"+t.dataset.proc}
+  else if(t.dataset.nf){numFilter=t.dataset.nf;vNumbers()}
+});
+document.addEventListener("keydown",e=>{
+  const inField=["INPUT","SELECT","TEXTAREA"].includes(document.activeElement.tagName);
+  if(e.key==="/"&&!inField){e.preventDefault();$("#q").focus();return}
+  if(e.key==="Escape"&&document.activeElement===$("#q")){$("#q").value="";$("#q").blur();location.hash="home";return}
+  if((e.key==="Enter"||e.key===" ")&&e.target.matches(".partrow,.result")){e.preventDefault();e.target.click();return}
+  if(!inField&&$("#v-article").classList.contains("on")&&curArt){const i=ALL.indexOf(curArt);
+    const nextKey=isAr()?"ArrowLeft":"ArrowRight", prevKey=isAr()?"ArrowRight":"ArrowLeft";
+    if(e.key===nextKey&&ALL[i+1]) location.hash="art-"+ALL[i+1];
+    if(e.key===prevKey&&ALL[i-1]) location.hash="art-"+ALL[i-1];}
+});
+let tmr; $("#q").addEventListener("input",e=>{clearTimeout(tmr);const v=e.target.value;tmr=setTimeout(()=>{location.hash=v.trim()?"q="+encodeURIComponent(v):"home"},180)});
+$("#menuBtn").onclick=()=>$("#side").classList.toggle("open");
+$("#themeBtn").onclick=()=>{const d=document.documentElement.dataset.theme==="dark"?"":"dark";document.documentElement.dataset.theme=d;try{localStorage.setItem("law285_theme",d)}catch(e){}};
+try{const th=localStorage.getItem("law285_theme");if(th)document.documentElement.dataset.theme=th}catch(e){}
+
+persist(); applyLang(); route();
+</script>
+</body>
+</html>

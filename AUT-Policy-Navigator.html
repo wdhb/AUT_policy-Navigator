@@ -1,0 +1,1111 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
+</head>
+<body>
+<title>AUT Policy Navigator</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&amp;display=swap">
+<style>
+/* Layout: fixed left rail of sections + a working canvas of modules; timelines are the visual spine of every process view */
+:root{
+  --bg:#f3f5f8; --surface:#ffffff; --surface-2:#eaeef4; --ink:#0f1c2e; --ink-2:#44536a; --ink-3:#6b7a90;
+  --line:#d3dae5; --navy:#1d3557; --navy-ink:#ffffff; --accent:#b7791f; --accent-soft:#fbf1df; --accent-ink:#7a4f0f;
+  --good:#1f7a4d; --good-soft:#e2f3ea; --warn:#a15c07; --warn-soft:#fdf0dc; --bad:#b42318; --bad-soft:#fde8e6;
+  --info-soft:#e4ecf7;
+  --f-display:"Source Serif 4", Georgia, "Times New Roman", serif;
+  --f-body:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono:"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0d1420; --surface:#141d2c; --surface-2:#1b2638; --ink:#e7edf6; --ink-2:#b2bfd2; --ink-3:#8796ad;
+  --line:#2a3850; --navy:#9cc0ef; --navy-ink:#0d1420; --accent:#e3a548; --accent-soft:#2f2412; --accent-ink:#f2c98a;
+  --good:#5cc495; --good-soft:#12301f; --warn:#f0b056; --warn-soft:#33240c; --bad:#f2847a; --bad-soft:#3a1714; --info-soft:#1a2a42;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d1420; --surface:#141d2c; --surface-2:#1b2638; --ink:#e7edf6; --ink-2:#b2bfd2; --ink-3:#8796ad;
+  --line:#2a3850; --navy:#9cc0ef; --navy-ink:#0d1420; --accent:#e3a548; --accent-soft:#2f2412; --accent-ink:#f2c98a;
+  --good:#5cc495; --good-soft:#12301f; --warn:#f0b056; --warn-soft:#33240c; --bad:#f2847a; --bad-soft:#3a1714; --info-soft:#1a2a42;
+  color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+h1,h2,h3,h4{margin:0;text-wrap:balance}
+h1{font-family:var(--f-display);font-size:1.45rem;letter-spacing:-.01em}
+h2{font-family:var(--f-display);font-size:1.6rem;letter-spacing:-.01em}
+h3{font-size:1.02rem;font-weight:600}
+p{margin:0}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);font-weight:600}
+
+/* Top bar */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:10px}
+.top-in{display:flex;align-items:center;gap:16px;flex-wrap:wrap;max-width:1400px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.seal{width:36px;height:36px;border-radius:8px;background:var(--navy);color:var(--navy-ink);display:grid;place-items:center;font-family:var(--f-display);font-weight:700;font-size:.85rem;flex:none}
+.brand small{display:block;color:var(--ink-3);font-size:.78rem}
+.search{position:relative;flex:1 1 280px;max-width:520px;margin-left:auto}
+.search input{width:100%;padding:9px 12px 9px 36px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2)}
+.search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--ink-3)}
+.results{position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 12px 30px rgba(0,0,0,.14);max-height:60vh;overflow:auto;z-index:30}
+.results button{display:block;width:100%;text-align:left;padding:9px 12px;border:0;background:none;cursor:pointer;border-bottom:1px solid var(--line)}
+.results button:hover,.results button:focus-visible{background:var(--surface-2)}
+.results small{color:var(--ink-3);display:block;font-size:.76rem}
+.results .none{padding:12px;color:var(--ink-3)}
+
+/* Shell */
+.shell{display:grid;grid-template-columns:232px minmax(0,1fr);gap:24px;max-width:1400px;margin:0 auto;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.rail{position:sticky;top:calc(env(safe-area-inset-top,0px) + 76px);align-self:start;display:flex;flex-direction:column;gap:2px}
+.rail .grp{margin:14px 0 4px 10px}
+.rail a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;color:var(--ink-2);text-decoration:none;font-weight:500;font-size:.92rem;min-height:40px}
+.rail a:hover{background:var(--surface-2);color:var(--ink)}
+.rail a[aria-current="page"]{background:var(--navy);color:var(--navy-ink)}
+.rail a svg{flex:none}
+.src-note{margin-top:16px;padding:12px;border:1px dashed var(--line);border-radius:8px;font-size:.78rem;color:var(--ink-3)}
+@media (max-width:900px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  .rail{position:static;flex-direction:row;overflow-x:auto;gap:6px;padding-bottom:4px}
+  .rail .grp,.src-note{display:none}
+  .rail a{white-space:nowrap;border:1px solid var(--line);background:var(--surface)}
+}
+
+/* Views */
+.view{display:flex;flex-direction:column;gap:20px;min-width:0}
+.vhead{display:flex;flex-direction:column;gap:6px;max-width:72ch}
+.vhead p{color:var(--ink-2)}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:1100px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.g2,.g3,.g4{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0;scroll-margin-top:90px}
+.card.flash{animation:flash 1.6s ease}
+@keyframes flash{0%,40%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:0 0 0 0 transparent}}
+.card-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:.72rem;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--surface-2);color:var(--ink-2);white-space:nowrap}
+.chip.cat{background:var(--info-soft);color:var(--navy)}
+.chip.hb{background:var(--accent-soft);color:var(--accent-ink)}
+.chip.good{background:var(--good-soft);color:var(--good)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.muted{color:var(--ink-2)}
+.small{font-size:.86rem}
+ul.clean{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+ul.clean li{display:flex;gap:8px;align-items:flex-start}
+ul.clean li::before{content:"";flex:none;width:6px;height:6px;border-radius:2px;background:var(--accent);margin-top:.55em}
+ul.check li::before{content:"";width:14px;height:14px;border-radius:4px;border:1.5px solid var(--ink-3);background:none;margin-top:.25em}
+.tbl-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.74rem;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);font-weight:600}
+td.num,th.num{text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+
+/* KPI tiles */
+.kpi{gap:4px}
+.kpi .v{font-family:var(--f-mono);font-size:1.75rem;font-weight:500;letter-spacing:-.02em;color:var(--ink)}
+.kpi .v small{font-size:.9rem;color:var(--ink-3)}
+.kpi .l{color:var(--ink-2);font-size:.86rem}
+
+/* Journey hero */
+.journey{background:var(--navy);color:var(--navy-ink);border-radius:var(--r);padding:22px;display:flex;flex-direction:column;gap:16px}
+.journey .eyebrow{color:inherit;opacity:.75}
+.jtrack{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;position:relative}
+.jtrack::before{content:"";position:absolute;left:7%;right:7%;top:19px;height:2px;background:currentColor;opacity:.35}
+.jstep{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:0 4px;text-decoration:none;color:inherit;position:relative}
+.jdot{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--navy);border:2px solid currentColor;font-family:var(--f-mono);font-weight:500}
+.jstep:hover .jdot{background:var(--accent);border-color:var(--accent);color:#fff}
+.jstep b{font-size:.88rem}
+.jstep span{font-size:.75rem;opacity:.8}
+@media (max-width:760px){.jtrack{grid-template-columns:minmax(0,1fr);gap:10px}.jtrack::before{left:19px;right:auto;top:10px;bottom:10px;width:2px;height:auto}
+  .jstep{flex-direction:row;text-align:left;align-items:center}}
+
+/* Quick tasks */
+.task{display:flex;gap:12px;align-items:flex-start;padding:14px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);text-decoration:none;color:inherit;min-height:44px}
+.task:hover{border-color:var(--accent)}
+.task .ic{width:34px;height:34px;border-radius:8px;background:var(--accent-soft);color:var(--accent-ink);display:grid;place-items:center;flex:none}
+.task b{display:block;font-size:.92rem}
+.task small{color:var(--ink-3)}
+
+/* Timeline (stepper) */
+.tl{display:flex;flex-direction:column;gap:14px}
+.tl-track{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);position:relative;overflow-x:auto;padding:4px 2px 2px}
+.tl-track::before{content:"";position:absolute;left:24px;right:24px;top:25px;height:3px;background:var(--line);border-radius:2px}
+.tl-node{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 6px;border:0;background:none;cursor:pointer;text-align:center;min-width:86px;min-height:44px}
+.tl-node .dot{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--surface);border:2px solid var(--line);font-family:var(--f-mono);font-weight:500;color:var(--ink-2);transition:background .18s,border-color .18s,color .18s;position:relative;z-index:1}
+.tl-node .txt{display:flex;flex-direction:column;gap:2px;align-items:inherit}
+.tl-node .lbl{font-size:.8rem;font-weight:600;color:var(--ink-2);line-height:1.25}
+.tl-node .when{font-size:.72rem;color:var(--ink-3);font-family:var(--f-mono)}
+.tl-node[aria-selected="true"] .dot{background:var(--navy);border-color:var(--navy);color:var(--navy-ink)}
+.tl-node[aria-selected="true"] .lbl{color:var(--ink)}
+.tl-node.done .dot{border-color:var(--navy);color:var(--navy)}
+.tl-node.opt .dot{border-style:dashed}
+.tl-detail{border-left:3px solid var(--accent);background:var(--surface-2);border-radius:0 8px 8px 0;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.tl-detail h4{font-size:1rem}
+.tl-detail .meta{display:flex;gap:6px;flex-wrap:wrap}
+.tl-nav{display:flex;gap:8px;justify-content:flex-end}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-weight:500;font-size:.88rem;min-height:40px}
+.btn:hover{border-color:var(--ink-3)}
+.btn.primary{background:var(--navy);color:var(--navy-ink);border-color:var(--navy)}
+@media (max-width:640px){
+  .tl-track{grid-auto-flow:row;grid-auto-columns:auto;gap:6px}
+  .tl-track::before{left:22px;right:auto;top:20px;bottom:20px;width:3px;height:auto}
+  .tl-node{flex-direction:row;text-align:left;align-items:center;min-width:0}
+  .tl-node .txt{display:flex;flex-direction:column}
+}
+
+/* Segmented control */
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-size:.85rem;font-weight:500;min-height:36px}
+.seg button[aria-pressed="true"]{background:var(--navy);color:var(--navy-ink);border-color:var(--navy)}
+
+/* Bars / scales */
+.scale{display:flex;flex-direction:column;gap:6px}
+.scale-row{display:grid;grid-template-columns:52px minmax(0,1fr) 64px;gap:10px;align-items:center;font-size:.86rem}
+.bar{height:22px;border-radius:5px;background:var(--surface-2);position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:5px;background:var(--navy);opacity:.85}
+.bar em{position:absolute;left:8px;top:50%;transform:translateY(-50%);font-style:normal;font-size:.74rem;color:var(--ink);mix-blend-mode:normal}
+.ruler{position:relative;height:64px;margin:6px 8px 4px}
+.ruler .base{position:absolute;left:0;right:0;top:28px;height:8px;border-radius:4px;background:var(--surface-2)}
+.ruler .seg-b{position:absolute;top:28px;height:8px;border-radius:4px}
+.ruler .mk{position:absolute;top:0;transform:translateX(-50%);font-size:.72rem;font-family:var(--f-mono);color:var(--ink-2);white-space:nowrap}
+.ruler .mk::after{content:"";position:absolute;left:50%;top:22px;width:2px;height:20px;background:var(--ink-3)}
+.ruler .lb{position:absolute;top:44px;font-size:.72rem;color:var(--ink-3);transform:translateX(-50%);white-space:nowrap}
+
+/* State flow */
+.flow{display:flex;align-items:stretch;gap:0;flex-wrap:wrap}
+.state{flex:1 1 140px;border:1.5px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:4px;background:var(--surface)}
+.state b{font-size:.9rem}
+.state.s-good{border-color:var(--good);background:var(--good-soft)}
+.state.s-warn{border-color:var(--warn);background:var(--warn-soft)}
+.state.s-bad{border-color:var(--bad);background:var(--bad-soft)}
+.arrow{flex:0 0 120px;display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:.72rem;color:var(--ink-2);text-align:center;padding:0 6px;gap:2px}
+.arrow svg{color:var(--ink-3)}
+@media (max-width:760px){.flow{flex-direction:column}.arrow{flex:none;flex-direction:row;padding:6px 0;gap:8px}.arrow svg{transform:rotate(90deg)}}
+
+/* Ladder */
+.ladder{display:flex;flex-direction:column;gap:6px}
+.rung{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;align-items:stretch}
+.rung .lvl{border-radius:4px}
+.rung .body{padding:10px 12px;border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column;gap:2px}
+
+/* Forms */
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:.8rem;font-weight:600;color:var(--ink-2)}
+.field input,.field select{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);min-height:40px}
+input[type=range]{accent-color:var(--navy);width:100%}
+.calc-row{display:grid;grid-template-columns:minmax(0,1.6fr) 80px 100px 40px;gap:8px;align-items:end}
+.calc-row .x{border:0;background:none;cursor:pointer;color:var(--ink-3);min-height:40px;border-radius:8px}
+.calc-row .x:hover{background:var(--surface-2);color:var(--bad)}
+.result{display:flex;gap:16px;flex-wrap:wrap;align-items:center;padding:14px;border-radius:8px;background:var(--surface-2)}
+.result .big{font-family:var(--f-mono);font-size:2rem;font-weight:500}
+.gauge{position:relative;height:12px;border-radius:6px;background:linear-gradient(90deg,var(--bad) 0 50%,var(--warn) 50% 56.25%,var(--good) 56.25% 87.5%,var(--navy) 87.5% 100%);opacity:.85;flex:1 1 240px}
+.gauge i{position:absolute;top:-5px;width:4px;height:22px;background:var(--ink);border-radius:2px;transform:translateX(-50%);transition:left .3s}
+.gauge-l{display:flex;justify-content:space-between;font-size:.7rem;color:var(--ink-3);font-family:var(--f-mono);flex-basis:100%}
+.sum-line{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:.9rem}
+.sum-line.total{border-bottom:0;font-weight:600;font-size:1.05rem}
+.toggle{display:flex;align-items:center;gap:8px;font-size:.88rem;min-height:36px;cursor:pointer}
+.toggle input{width:18px;height:18px;accent-color:var(--navy)}
+
+/* Diff panel */
+.diff{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.diff > div{padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.diff > div:first-child{border-right:1px solid var(--line);background:var(--info-soft)}
+.diff > div:last-child{background:var(--accent-soft)}
+@media (max-width:640px){.diff{grid-template-columns:minmax(0,1fr)}.diff > div:first-child{border-right:0;border-bottom:1px solid var(--line)}}
+
+details.acc{border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+details.acc summary{cursor:pointer;padding:12px 14px;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:10px;min-height:44px;align-items:center}
+details.acc summary::after{content:"+";font-family:var(--f-mono);color:var(--ink-3)}
+details.acc[open] summary::after{content:"–"}
+details.acc .acc-b{padding:0 14px 14px;display:flex;flex-direction:column;gap:8px}
+
+.donut-wrap{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.legend{display:flex;flex-direction:column;gap:6px;font-size:.86rem}
+.legend span{display:flex;gap:8px;align-items:center}
+.legend i{width:12px;height:12px;border-radius:3px;flex:none}
+
+.callout{padding:12px 14px;border-radius:8px;background:var(--warn-soft);color:var(--ink);font-size:.88rem;display:flex;gap:10px}
+.callout svg{flex:none;color:var(--warn);margin-top:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <div class="seal" aria-hidden="true">AUT</div>
+      <div><h1>AUT Policy Navigator</h1><small>Catalogue 2025–2026 · Faculty Manual 2023–2024</small></div>
+    </div>
+    <div class="search" role="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+      <input id="q" type="search" placeholder="Search rules, fees, procedures… e.g. withdraw, probation, leave" autocomplete="off" aria-label="Search both documents" aria-controls="results">
+      <div id="results" class="results" hidden=""></div>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="rail" aria-label="Sections" id="rail"><span class="eyebrow grp">Start</span><a href="#overview" data-view="overview"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 4l9 7v9H5v-9"></path><path d="M10 20v-6h4v6"></path></svg><span>Overview</span></a><span class="eyebrow grp">Students · Catalogue</span><a href="#admission" data-view="admission"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4h11v17"></path><path d="M3 21h18"></path><circle cx="13" cy="12" r=".8" fill="currentColor"></circle></svg><span>Admission</span></a><a href="#registration" data-view="registration"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"></path><path d="M4 6h1M4 12h1M4 18h1"></path></svg><span>Registration</span></a><a href="#academics" data-view="academics"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 9 10-5 10 5-10 5z"></path><path d="M6 11v5c3 2 9 2 12 0v-5"></path></svg><span>Grades &amp; standing</span></a><a href="#fees" data-view="fees"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.5 0-2.5.8-2.5 2s1 1.6 2.5 2 2.5.8 2.5 2-1 2-2.5 2c-1 0-2-.5-2.5-1.5M12 6.5V8M12 16v1.5"></path></svg><span>Fees &amp; financial aid</span></a><a href="#services" data-view="services"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="2"></circle><circle cx="18" cy="5" r="2"></circle><path d="M8 19h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"></path></svg><span>Services &amp; procedures</span></a><a href="#conduct" data-view="conduct"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M5 21h14"></path><path d="m5 7 7-2 7 2"></path><path d="m2 14 3-7 3 7a3 3 0 0 1-6 0zM16 14l3-7 3 7a3 3 0 0 1-6 0z"></path></svg><span>Code of conduct</span></a><span class="eyebrow grp">Faculty · Manual</span><a href="#faculty" data-view="faculty"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M9 7V5h6v2M3 13h18"></path></svg><span>Faculty career</span></a><a href="#teaching" data-view="teaching"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v4l3 2"></path></svg><span>Teaching &amp; exams</span></a><a href="#governance" data-view="governance"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><path d="M3 20c0-3 3-5 6-5s6 2 6 5"></path><circle cx="17" cy="9" r="2.5"></circle><path d="M16 14c3 0 5 2 5 5"></path></svg><span>Governance</span></a><span class="eyebrow grp">Check</span><a href="#differences" data-view="differences"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20z"></path><path d="M12 10v4M12 17v.5"></path></svg><span>Policy differences</span></a><div class="src-note">Sources: AUT Catalogue 2025–2026 and AUT Faculty Manual 2023–2024. Always confirm deadlines in the current academic calendar.</div></nav>
+  <main id="main"><div class="view" id="view-overview" data-name="Overview">
+<div class="vhead"><span class="eyebrow">Start here</span><h2>Everything in the two handbooks, by what you need to do</h2>
+<p>Built from the AUT Catalogue 2025–2026 (students, admission, fees, rules) and the AUT Faculty Manual 2023–2024 (faculty duties, careers, exams). The academic calendar is left out on purpose.</p></div>
+
+<div class="journey">
+  <span class="eyebrow">The student journey · click a stage</span>
+  <div class="jtrack">
+    <a class="jstep" href="#admission"><span class="jdot">1</span><span><b>Apply</b><br><span>9-step admission</span></span></a><a class="jstep" href="#placement"><span class="jdot">2</span><span><b>Place</b><br><span>English &amp; Math tests</span></span></a><a class="jstep" href="#registration"><span class="jdot">3</span><span><b>Register</b><br><span>5-step registration</span></span></a><a class="jstep" href="#fees"><span class="jdot">4</span><span><b>Pay</b><br><span>Fees &amp; aid</span></span></a><a class="jstep" href="#academics"><span class="jdot">5</span><span><b>Study</b><br><span>GPA &amp; standing</span></span></a><a class="jstep" href="#graduation"><span class="jdot">6</span><span><b>Graduate</b><br><span>2.25 cum · 2.50 major</span></span></a><a class="jstep" href="#diploma"><span class="jdot">7</span><span><b>Collect diploma</b><br><span>Clearance route</span></span></a>
+  </div>
+</div>
+
+<div class="grid g4">
+  <div class="card kpi"><span class="eyebrow">Faculties</span><span class="v">3</span><span class="l">Arts &amp; Humanities · Business · Applied Sciences &amp; Technology</span></div>
+  <div class="card kpi"><span class="eyebrow">Undergraduate credit</span><span class="v">$220</span><span class="l">Graduate credit $315 · registration $400/semester</span></div>
+  <div class="card kpi"><span class="eyebrow">Graduation GPA</span><span class="v">2.25<small> /4.0</small></span><span class="l">Plus 2.50 in major courses (undergraduate)</span></div>
+  <div class="card kpi"><span class="eyebrow">Faculty teaching load</span><span class="v">12–15<small> cr</small></span><span class="l">Per semester · coordinators max 4 courses</span></div>
+</div>
+
+<section class="card" id="ov-tasks" data-title="I want to…"><div class="card-h"><h3>I want to…</h3></div>
+<div class="grid g3">
+<a class="task" href="#admission"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4h11v17"></path><path d="M3 21h18"></path><circle cx="13" cy="12" r=".8" fill="currentColor"></circle></svg></span><span><b>Apply to AUT</b><small>Steps, documents, deadlines</small></span></a><a class="task" href="#registration"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"></path><path d="M4 6h1M4 12h1M4 18h1"></path></svg></span><span><b>Register for courses</b><small>Clearance, advising, payment</small></span></a><a class="task" href="#gpa-calc"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 9 10-5 10 5-10 5z"></path><path d="M6 11v5c3 2 9 2 12 0v-5"></path></svg></span><span><b>Calculate my GPA</b><small>See where I stand</small></span></a><a class="task" href="#estimator"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.5 0-2.5.8-2.5 2s1 1.6 2.5 2 2.5.8 2.5 2-1 2-2.5 2c-1 0-2-.5-2.5-1.5M12 6.5V8M12 16v1.5"></path></svg></span><span><b>Estimate a semester bill</b><small>Tuition, fees, discounts</small></span></a><a class="task" href="#withdraw"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="2"></circle><circle cx="18" cy="5" r="2"></circle><path d="M8 19h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"></path></svg></span><span><b>Drop or withdraw</b><small>W, AW, refund rules</small></span></a><a class="task" href="#illness"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-8-5-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z"></path></svg></span><span><b>Report a sick absence</b><small>Physician approval route</small></span></a><a class="task" href="#appeal"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M5 21h14"></path><path d="m5 7 7-2 7 2"></path><path d="m2 14 3-7 3 7a3 3 0 0 1-6 0zM16 14l3-7 3 7a3 3 0 0 1-6 0z"></path></svg></span><span><b>Appeal a disciplinary decision</b><small>Grounds and route</small></span></a><a class="task" href="#leave"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M9 7V5h6v2M3 13h18"></path></svg></span><span><b>Request a research leave</b><small>Eligibility and 6-month plan</small></span></a><a class="task" href="#exam-flow"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v4l3 2"></path></svg></span><span><b>Run an exam</b><small>From questions to grades</small></span></a>
+</div></section>
+
+<div class="grid g2">
+<section class="card" id="ov-programs" data-title="Programs offered"><div class="card-h"><h3>Programs offered</h3><div><span class="chip cat">Catalogue 2025–26</span></div></div><div class="tbl-wrap"><table><thead><tr><th>Faculty</th><th>Degree</th><th class="num">Programs</th><th class="num">Credits</th></tr></thead><tbody>
+<tr><td>Arts &amp; Humanities</td><td>BA</td><td class="num">8</td><td class="num">96–110</td></tr>
+<tr><td>Business Administration</td><td>BBA</td><td class="num">7</td><td class="num">99</td></tr>
+<tr><td>Business Administration</td><td>MBA</td><td class="num">6 tracks</td><td class="num">39</td></tr>
+<tr><td>Applied Sciences &amp; Technology</td><td>BS</td><td class="num">5</td><td class="num">99–110</td></tr>
+<tr><td>Applied Sciences &amp; Technology</td><td>MS</td><td class="num">2</td><td class="num">39</td></tr></tbody></table></div>
+<details class="acc"><summary>See every program</summary><div class="acc-b small">
+<p><b>BA:</b> Graphic Design 102 · Graphic Design (Web Design) · Interior Design 105 · English Language &amp; Literature 96 · Translation 102 · Audio Visual Arts 110 · Journalism 101 · Public Relations 101</p>
+<p><b>BBA (99 each):</b> Accounting · Finance · Hospitality Management · Management · MIS · Marketing &amp; Advertising · Transport Management &amp; Logistics</p>
+<p><b>MBA (39):</b> Accounting · Finance · Hospitality · Management · MIS · Marketing</p>
+<p><b>BS:</b> Computer Science 99 · Computer &amp; Communication Sciences 110 · Information Technology 99 · Nutrition &amp; Dietetics 99 · Water Resources &amp; Geo-Environmental Sciences 99</p>
+<p><b>MS (39):</b> Computer Science · Information Technology</p></div></details></section>
+<section class="card" id="ov-system" data-title="How the academic system works"><div class="card-h"><h3>How the academic system works</h3><div><span class="chip cat">Catalogue 2025–26</span></div></div><ul class="clean"><li><span>North American credit system, English is the language of instruction.</span></li><li><span>Two 15-week semesters plus a 6-week summer session.</span></li><li><span>General Education Requirements: <b>26 credits</b> in every bachelor degree (Language &amp; Communication 12 · Business, Ethics &amp; Humanities 7 · Arts &amp; Social Sciences 3 · Science &amp; Technology 3 · Physical Education 1).</span></li><li><span>Bachelor completed in 6 to 12 semesters from sophomore; Freshman year adds 30 credits in 2 to 4 semesters.</span></li><li><span>Average class size 20 to 25 students.</span></li><li><span>Campuses: Halat (main, Byblos highway), North (Ras Maska), Akkar.</span></li></ul></section>
+</div></div><div class="view" id="view-admission" data-name="Admission">
+<div class="vhead"><span class="eyebrow">Students · Catalogue</span><h2>Admission</h2><p>Nine steps from first enquiry to orientation. Select a step to see who acts and what happens.</p></div>
+<section class="card" id="adm-steps" data-title="Undergraduate admission timeline"><div class="card-h"><h3>Undergraduate admission timeline</h3><div><span class="chip cat">Catalogue 2025–26</span></div></div><div class="tl" id="tl-adm"><div class="tl-track" role="tablist" aria-label="Admission steps"><button class="tl-node" role="tab" aria-selected="true" data-tl="adm" data-k="0">
+    <span class="dot">1</span><span class="txt"><span class="lbl">Check requirements</span></span></button><button class="tl-node opt" role="tab" aria-selected="false" data-tl="adm" data-k="1">
+    <span class="dot">2</span><span class="txt"><span class="lbl">Placement exams</span></span></button><button class="tl-node" role="tab" aria-selected="false" data-tl="adm" data-k="2">
+    <span class="dot">3</span><span class="txt"><span class="lbl">Choose major &amp; apply</span></span></button><button class="tl-node" role="tab" aria-selected="false" data-tl="adm" data-k="3">
+    <span class="dot">4</span><span class="txt"><span class="lbl">Admissions call</span></span></button><button class="tl-node" role="tab" aria-selected="false" data-tl="adm" data-k="4">
+    <span class="dot">5</span><span class="txt"><span class="lbl">Student ID created</span></span></button><button class="tl-node" role="tab" aria-selected="false" data-tl="adm" data-k="5">
+    <span class="dot">6</span><span class="txt"><span class="lbl">Welcome email</span></span></button><button class="tl-node opt" role="tab" aria-selected="false" data-tl="adm" data-k="6">
+    <span class="dot">7</span><span class="txt"><span class="lbl">Test results &amp; English prep</span><span class="when">48 working h</span></span></button><button class="tl-node" role="tab" aria-selected="false" data-tl="adm" data-k="7">
+    <span class="dot">8</span><span class="txt"><span class="lbl">Registration &amp; acceptance letter</span></span></button><button class="tl-node" role="tab" aria-selected="false" data-tl="adm" data-k="8">
+    <span class="dot">9</span><span class="txt"><span class="lbl">Orientation</span></span></button></div>
+    <div class="tl-detail" aria-live="polite" id="tld-adm"><div class="meta"><span class="eyebrow">Step 1 of 9</span><span class="chip">Applicant</span></div>
+    <h4>Check requirements</h4><p class="muted">Review admission criteria, submission deadlines and placement test policies, and prepare the documents for your pathway (see the checklist below).</p><ul class="clean small"><li><span>Incomplete applications are not processed.</span></li><li><span>Documents become AUT property and are archived at the Registrar.</span></li><li><span>University transcripts must be stamped and sealed.</span></li></ul></div>
+    <div class="tl-nav"><button class="btn" data-tlnav="adm" data-d="-1" disabled="">Previous</button><button class="btn primary" data-tlnav="adm" data-d="1">Next step</button></div>
+    <div hidden="" class="tl-all">Check requirements Review admission criteria, submission deadlines and placement test policies, and prepare the documents for your pathway (see the checklist below). Incomplete applications are not processed. Documents become AUT property and are archived at the Registrar. University transcripts must be stamped and sealed. Placement exams Depends on the faculty you apply to. Arts &amp; Humanities: English; French for Translation. Business: English and Mathematics (BT3 holders: English only). Applied Sciences: English; Mathematics for CS and IT (BT3 and SE exempt). Choose major &amp; apply Select a major and apply online at aut.edu/apply or on paper at the Admissions Office.  Admissions call The office reviews the file and phones you to confirm: Personal information and chosen major Date of any entrance or placement exam Missing documents or extra information needed Student ID created A unique ID is generated in the Student Information System for the specific semester. It identifies you for registration, exams and all university activity.  Welcome email You receive your ID, major confirmation, exam date/time/topics if any, and the requirements attachment with next steps.  Test results &amp; English prep Results arrive by SMS within 48 working hours. Free 4-week English preparation program in August for students placed in Intensive I and II. The placement test can be taken up to 3 times. Registration &amp; acceptance letter File verified, registration and technology fees paid, official acceptance letter issued by the Dean of Admission. Letter includes ID, major, English level, prerequisites, university email + password, Moodle QR code and assigned advisor. Fees refunded if you fail the official Baccalaureate or BT3 exam. Orientation Pre-enrolment sessions explain majors, credits, registration and drop/add. A second orientation for all new students opens each semester. </div></div></section>
+<section class="card" id="adm-deadlines" data-title="When to apply"><div class="card-h"><h3>When to apply</h3><div><span class="chip cat">Catalogue 2025–26</span></div></div>
+<div class="ruler" role="img" aria-label="Application deadlines across the year: early admission mid-May, summer 15 June, fall end of July, spring end of December">
+  <div class="base"></div>
+  <div class="seg-b" style="left:0;width:37%;background:var(--good);opacity:.55"></div>
+  <span class="mk" style="left:37%">Mid-May</span><span class="lb" style="left:37%">Early admission</span><span class="mk" style="left:45.5%">15 Jun</span><span class="lb" style="left:45.5%">Summer</span><span class="mk" style="left:58%">31 Jul</span><span class="lb" style="left:58%">Fall</span><span class="mk" style="left:99%">31 Dec</span><span class="lb" style="left:93%">Spring</span>
+</div>
+<div class="grid g2 small">
+<div><ul class="clean"><li><span><b>Early admission:</b> apply before mid-May of the year before entry. Secures a seat in your major early, with final acceptance once other requirements are met. <b>No application fee.</b></span></li></ul></div>
+<div><ul class="clean"><li><span><b>Validity:</b> admission holds for the whole academic year applied for.</span></li><li><span>Deferring to next semester? Inform AUT one month before it starts, or the admission is lost.</span></li></ul></div></div></section>
+<section class="card" id="adm-paths" data-title="Criteria and documents by pathway"><div class="card-h"><h3>Criteria and documents by pathway</h3><div><span class="chip cat">Catalogue 2025–26</span></div></div><div class="seg" id="pathSeg"><button aria-pressed="true" data-path="soph">Sophomore (Lebanese Bac II)</button><button aria-pressed="false" data-path="fresh">Freshman</button><button aria-pressed="false" data-path="transfer">Transfer</button><button aria-pressed="false" data-path="tech">Technical (BT3 / TS)</button><button aria-pressed="false" data-path="intl">GCE / IGCSE / IB</button><button aria-pressed="false" data-path="grad">Graduate (MBA / MS)</button></div>
+<div class="grid g2" id="pathBody"><div><span class="eyebrow">Criteria</span><ul class="clean"><li><span>Lebanese Baccalaureate Part II or MEHE-recognised equivalent.</span></li><li><span>Humanities/Social Science/Economics holders entering science majors may need extra science and math courses or placement tests.</span></li></ul></div><div><span class="eyebrow">Documents to submit</span><ul class="clean check"><li><span>Completed application</span></li><li><span>Certified copy of secondary certificate</span></li><li><span>Official grades for the last three secondary classes</span></li><li><span>One passport photo</span></li><li><span>ID, civil extract or valid passport</span></li><li><span>Family civil extract</span></li><li><span>Non-refundable application fee ($50)</span></li><li><span>NSSF certificate if available</span></li></ul></div></div><div hidden="">Sophomore (Lebanese Bac II) Lebanese Baccalaureate Part II or MEHE-recognised equivalent. Humanities/Social Science/Economics holders entering science majors may need extra science and math courses or placement tests. Completed application Certified copy of secondary certificate Official grades for the last three secondary classes One passport photo ID, civil extract or valid passport Family civil extract Non-refundable application fee ($50) NSSF certificate if available Freshman High-school diploma studied abroad or by MEHE permission in Lebanon. Baccalaureate exemption from MEHE and SAT scores. To get equivalency: complete 30 credits and SAT ≥ 870 (Arts) or ≥ 950 (Science). Completed application Arabic exemption and MEHE authorisation for a foreign program High-school grades Proof of completing grade 12 Official high-school diploma SAT score report One passport photo ID, civil extract or passport Family civil extract Application fee NSSF certificate if available Transfer From a technical school (TS) or recognised university, and met AUT admission requirements before the original admission. Credits granted for grade C or better, if no more than 7 years since the last semester. Up to 45% of the AUT degree can be transferred. Completed application Official transcripts + catalogue or certified course descriptions Official Lebanese certificate endorsed by MEHE One passport photo ID, civil extract or passport Family civil extract Application fee NSSF certificate if available Technical (BT3 / TS) Admits to the major that matches the technical field (MEHE yearly list). BT3: 6 to 12 credits of remedial courses on top of the degree. TS: minimum average 12/20, transfer up to 42 credits, and at least 50% of the degree must be completed at AUT. As for transfer applicants TS: official Lebanese certificate reviewed first, then the school curriculum Supplementary courses set by MEHE GCE / IGCSE / IB School recognised by MEHE or the host country. Twelve years of schooling completed. Six subjects: two A-levels (or four AS) and four O-levels, including English and Mathematics. As for sophomore applicants International students: entry visa and a passport valid at least 13 months Graduate (MBA / MS) Accredited bachelor degree, GPA ≥ 2.7/4.0 (below 2.7: conditional admission by the dean). Non-English instruction background: TOEFL 550 or equivalent may be required. Conditional students take specified courses and must earn B or better. Completed application Degree with MEHE equivalence Official transcript Two recommendation letters Updated CV One passport photo ID, civil extract or passport Family civil extract Application fee NSSF certificate if available</div></section>
+<div class="grid g2">
+<section class="card" id="placement" data-title="English placement (EFSET) levels"><div class="card-h"><h3>English placement (EFSET) levels</h3><div><span class="chip cat">Catalogue 2025–26</span></div></div><div class="scale"><div class="scale-row"><span class="mono">A1</span><div class="bar"><i style="width:30%"></i></div><span class="mono small">21–30</span></div><div class="scale-row"><span class="mono">A2</span><div class="bar"><i style="width:40%"></i></div><span class="mono small">31–40</span></div><div class="scale-row"><span class="mono">B1</span><div class="bar"><i style="width:50%"></i></div><span class="mono small">41–50</span></div><div class="scale-row"><span class="mono">B2</span><div class="bar"><i style="width:60%"></i></div><span class="mono small">51–60</span></div><div class="scale-row"><span class="mono">ENG 200</span><div class="bar"><i style="width:100%"></i></div><span class="mono small">&gt;60</span></div></div>
+<p class="small muted">Exemption from Intensive English with: TOEFL iBT 72 · SAT English 550 · IELTS 6.0 (5.5 per band). Transfer students with English grades below 70 may be asked to sit the test.</p></section>
+<section class="card" id="math-place" data-title="Math placement outcomes"><div class="card-h"><h3>Math placement outcomes</h3><div><span class="chip cat">Catalogue 2025–26</span></div></div><div class="tbl-wrap"><table><thead><tr><th>Test</th><th>Possible placement</th></tr></thead><tbody>
+<tr><td>Math for Business</td><td>MAT010 College Algebra → MAT221 Calculus for Business</td></tr>
+<tr><td>Math for Science</td><td>MAT010 College Algebra → MAT011 Calculus I → MAT012 Calculus II → MAT203 Calculus III</td></tr></tbody></table></div>
+<p class="small muted">Scholarship categories open to admitted students: financial aid, merit (returning), sibling and sport. A committee decides at the start of each year.</p></section>
+</div></div><div class="view" id="view-registration" data-name="Registration">
+<div class="vhead"><span class="eyebrow">Students · Catalogue</span><h2>Registration</h2><p>No registration in absentia or by proxy. Returning students can pre-register online and must pay before the first payment deadline.</p></div>
+<section class="card" id="reg-steps" data-title="Registration route"><div class="card-h"><h3>Registration route</h3><div><span class="chip cat">Catalogue 2025–26</span></div></div><div class="tl" id="tl-reg"><div class="tl-track" role="tablist" aria-label="Registration steps"><button class="tl-node" role="tab" aria-selected="true" data-tl="reg" data-k="0">
+    <span class="dot">1</span><span class="txt"><span class="lbl">Letter of acceptance</span></span></button><button class="tl-node" role="tab" aria-selected="false" data-tl="reg" data-k="1">
+    <span class="dot">2</span><span class="txt"><span class="lbl">Clearance</span></span></button><button class="tl-node" role="tab" aria-selected="false" data-tl="reg" data-k="2">
+    <span class="dot">3</span><span class="txt"><span class="lbl">Advising</span></span></button><button class="tl-node" role="tab" aria-selected="false" data-tl="reg" data-k="3">
+    <span class="dot">4</span><span class="txt"><span class="lbl">Registration</span></span></button><button class="tl-node" role="tab" aria-selected="false" data-tl="reg" data-k="4">
+    <span class="dot">5</span><span class="txt"><span class="lbl">Payment of fees</span></span></button></div>
+    <div class="tl-detail" aria-live="polite" id="tld-reg"><div class="meta"><span class="eyebrow">Step 1 of 5</span><span class="chip">Admissions Office</span></div>
+    <h4>Letter of acceptance</h4><p class="muted">New and transfer students collect it. Returning students skip this step.</p></div>
+    <div class="tl-nav"><button class="btn" data-tlnav="reg" data-d="-1" disabled="">Previous</button><button class="btn primary" data-tlnav="reg" data-d="1">Next step</button></div>
+    <div hidden="" class="tl-all">Letter of acceptance New and transfer students collect it. Returning students skip this step.  Clearance Pay registration fees (bank slip or, as advised, at the Business Office). The "Finance Hold" is lifted and a clearance issued.  Advising Bring the clearance (new students: admission letter and ID). Discuss your proposed schedule and plan future courses.  Registration Finalise the registration at the Registrar.  Payment of fees With the advisor-signed schedule card, finalise payment on the date in the registration guide. Registration is complete only after this step. </div></div></section>
+<div class="grid g2">
+<section class="card" id="reg-load" data-title="Credit loads"><div class="card-h"><h3>Credit loads</h3><div><span class="chip cat">Catalogue 2025–26</span></div></div><div class="scale"><div class="scale-row" style="grid-template-columns:110px minmax(0,1fr) 44px"><span class="small">Part-time</span><div class="bar"><i style="width:66.66666666666666%;background:var(--ink-3)"></i></div><span class="mono small">&lt; 12</span></div><div class="scale-row" style="grid-template-columns:110px minmax(0,1fr) 44px"><span class="small">Full-time min</span><div class="bar"><i style="width:66.66666666666666%;"></i></div><span class="mono small">12</span></div><div class="scale-row" style="grid-template-columns:110px minmax(0,1fr) 44px"><span class="small">Average</span><div class="bar"><i style="width:83.33333333333334%;"></i></div><span class="mono small">15</span></div><div class="scale-row" style="grid-template-columns:110px minmax(0,1fr) 44px"><span class="small">Maximum</span><div class="bar"><i style="width:100%;"></i></div><span class="mono small">18</span></div><div class="scale-row" style="grid-template-columns:110px minmax(0,1fr) 44px"><span class="small">Probation max</span><div class="bar"><i style="width:72.22222222222221%;background:var(--warn)"></i></div><span class="mono small">13</span></div><div class="scale-row" style="grid-template-columns:110px minmax(0,1fr) 44px"><span class="small">Summer max</span><div class="bar"><i style="width:50%;"></i></div><span class="mono small">9</span></div><div class="scale-row" style="grid-template-columns:110px minmax(0,1fr) 44px"><span class="small">Graduate FT</span><div class="bar"><i style="width:50%;"></i></div><span class="mono small">9</span></div></div>
+<p class="small muted">More than 15 credits needs advisor approval. An enrolment certificate needs at least 12 credits in Fall or Spring. Part-time status is limited to AUT staff and students needing fewer than 12 credits to graduate.</p></section>
+<section class="card" id="reg-class" data-title="Class standing by credits completed"><div class="card-h"><h3>Class standing by credits completed</h3><div><span class="chip cat">Catalogue 2025–26</span></div></div><div class="ruler" role="img" aria-label="Freshman 1 to 30, Sophomore 31 to 60, Junior 61 to 90, Senior 91 and above">
+<div class="base"></div><div class="seg-b" style="left:0%;width:25%;background:var(--info-soft);opacity:.8"></div><span class="lb" style="left:12.5%">Freshman</span><div class="seg-b" style="left:25%;width:25%;background:var(--navy);opacity:.8"></div><span class="lb" style="left:37.5%">Sophomore</span><div class="seg-b" style="left:50%;width:25%;background:var(--accent);opacity:.8"></div><span class="lb" style="left:62.5%">Junior</span><div class="seg-b" style="left:75%;width:25%;background:var(--good);opacity:.8"></div><span class="lb" style="left:87.5%">Senior</span>
+<span class="mk" style="left:0%">0</span><span class="mk" style="left:25%">30</span><span class="mk" style="left:50%">60</span><span class="mk" style="left:75%">90</span><span class="mk" style="left:100%">120</span></div>
+<ul class="clean"><li><span>Freshman class requires official admission to the Freshman Program.</span></li><li><span>Tutorial courses (Dean approval): legitimate reason, 60+ AUT credits, and graduating that semester.</span></li><li><span>Late registration is possible during the late period, with an extra fee.</span></li></ul></section>
+</div>
+<section class="card" id="reg-records" data-title="Records, transcripts and personal data"><div class="card-h"><h3>Records, transcripts and personal data</h3><div><span class="chip cat">Catalogue 2025–26</span></div></div><div class="grid g3 small">
+<div><ul class="clean"><li><span><b>Official transcript:</b> written request, $20, ready in 72 hours, no outstanding dues.</span></li><li><span><b>Unofficial transcript:</b> anytime via Academic History on the portal.</span></li></ul></div>
+<div><ul class="clean"><li><span><b>Records</b> are released only with your written consent, except to AUT staff with a need, emergencies or court orders.</span></li><li><span><b>Certificates/attestations</b> ($10) at the Registrar.</span></li></ul></div>
+<div><ul class="clean"><li><span><b>Name</b> follows ID or passport; changes need original legal documents.</span></li><li><span><b>Address/phone</b> updates go to the Registrar.</span></li><li><span><b>ID card</b> must be carried on campus.</span></li></ul></div></div></section></div><div class="view" id="view-academics" data-name="Grades &amp; standing">
+<div class="vhead"><span class="eyebrow">Students · Catalogue</span><h2>Grades, standing and graduation</h2><p>Passing grade is D for undergraduate courses and C for graduate courses.</p></div>
+<div class="grid g2">
+<section class="card" id="grade-scale" data-title="Grading scale"><div class="card-h"><h3>Grading scale</h3><div><span class="chip cat">Catalogue 2025–26</span> <span class="chip hb">Faculty Manual 2023–24</span></div></div><div class="scale"><div class="scale-row" style="grid-template-columns:40px minmax(0,1fr) 150px"><span class="mono"><b>A</b> </span><div class="bar"><i style="width:100%;background:var(--navy)"></i></div><span class="small"><span class="mono">4.00 · 90–100</span><br><span class="muted">Excellent</span></span></div><div class="scale-row" style="grid-template-columns:40px minmax(0,1fr) 150px"><span class="mono"><b>B+</b> </span><div class="bar"><i style="width:87.5%;background:var(--navy)"></i></div><span class="small"><span class="mono">3.50 · 85–89</span><br><span class="muted">Very good</span></span></div><div class="scale-row" style="grid-template-columns:40px minmax(0,1fr) 150px"><span class="mono"><b>B</b> </span><div class="bar"><i style="width:75%;background:var(--navy)"></i></div><span class="small"><span class="mono">3.00 · 80–84</span><br><span class="muted">Good</span></span></div><div class="scale-row" style="grid-template-columns:40px minmax(0,1fr) 150px"><span class="mono"><b>C+</b> </span><div class="bar"><i style="width:62.5%;background:var(--navy)"></i></div><span class="small"><span class="mono">2.50 · 75–79</span><br><span class="muted">Satisfactory</span></span></div><div class="scale-row" style="grid-template-columns:40px minmax(0,1fr) 150px"><span class="mono"><b>C</b> </span><div class="bar"><i style="width:50%;background:var(--navy)"></i></div><span class="small"><span class="mono">2.00 · 70–74</span><br><span class="muted">Average</span></span></div><div class="scale-row" style="grid-template-columns:40px minmax(0,1fr) 150px"><span class="mono"><b>D+</b> </span><div class="bar"><i style="width:37.5%;background:var(--warn)"></i></div><span class="small"><span class="mono">1.50 · 65–69</span><br><span class="muted">Weak</span></span></div><div class="scale-row" style="grid-template-columns:40px minmax(0,1fr) 150px"><span class="mono"><b>D</b> </span><div class="bar"><i style="width:25%;background:var(--warn)"></i></div><span class="small"><span class="mono">1.00 · 60–64</span><br><span class="muted">Poor</span></span></div><div class="scale-row" style="grid-template-columns:40px minmax(0,1fr) 150px"><span class="mono"><b>FC</b> </span><div class="bar"><i style="width:1.5%;background:var(--bad)"></i></div><span class="small"><span class="mono">0.00 · &lt; 60</span><br><span class="muted">Fail</span></span></div></div>
+<p class="small muted">Not counted in GPA: AU audit · AW administrative withdraw · F · GR granted · I incomplete · IP in progress · P pass · TR transfer · W withdraw.</p></section>
+<section class="card" id="gpa-calc" data-title="GPA calculator"><div class="card-h"><h3>GPA calculator</h3><span class="chip">Example courses · replace with yours</span></div>
+<div id="calcRows" style="display:flex;flex-direction:column;gap:8px"><div class="calc-row"><div class="field"><label for="nej43g">Course</label><input id="nej43g" value="ENG 200" placeholder="Course code"></div>
+  <div class="field"><label for="cej43g">Credits</label><input id="cej43g" type="number" min="0" max="12" value="3"></div>
+  <div class="field"><label for="gej43g">Grade</label><select id="gej43g"><option>A</option><option selected="">B+</option><option>B</option><option>C+</option><option>C</option><option>D+</option><option>D</option><option>FC</option></select></div>
+  <button class="x" aria-label="Remove course"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></div><div class="calc-row"><div class="field"><label for="n6kao9">Course</label><input id="n6kao9" value="MAT 011" placeholder="Course code"></div>
+  <div class="field"><label for="c6kao9">Credits</label><input id="c6kao9" type="number" min="0" max="12" value="3"></div>
+  <div class="field"><label for="g6kao9">Grade</label><select id="g6kao9"><option>A</option><option>B+</option><option>B</option><option selected="">C+</option><option>C</option><option>D+</option><option>D</option><option>FC</option></select></div>
+  <button class="x" aria-label="Remove course"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></div><div class="calc-row"><div class="field"><label for="ny3jcu">Course</label><input id="ny3jcu" value="CSC 201" placeholder="Course code"></div>
+  <div class="field"><label for="cy3jcu">Credits</label><input id="cy3jcu" type="number" min="0" max="12" value="3"></div>
+  <div class="field"><label for="gy3jcu">Grade</label><select id="gy3jcu"><option selected="">A</option><option>B+</option><option>B</option><option>C+</option><option>C</option><option>D+</option><option>D</option><option>FC</option></select></div>
+  <button class="x" aria-label="Remove course"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></div><div class="calc-row"><div class="field"><label for="n4qcav">Course</label><input id="n4qcav" value="HUM 318" placeholder="Course code"></div>
+  <div class="field"><label for="c4qcav">Credits</label><input id="c4qcav" type="number" min="0" max="12" value="3"></div>
+  <div class="field"><label for="g4qcav">Grade</label><select id="g4qcav"><option>A</option><option>B+</option><option selected="">B</option><option>C+</option><option>C</option><option>D+</option><option>D</option><option>FC</option></select></div>
+  <button class="x" aria-label="Remove course"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></div><div class="calc-row"><div class="field"><label for="nvoqvq">Course</label><input id="nvoqvq" value="PED 201" placeholder="Course code"></div>
+  <div class="field"><label for="cvoqvq">Credits</label><input id="cvoqvq" type="number" min="0" max="12" value="1"></div>
+  <div class="field"><label for="gvoqvq">Grade</label><select id="gvoqvq"><option selected="">A</option><option>B+</option><option>B</option><option>C+</option><option>C</option><option>D+</option><option>D</option><option>FC</option></select></div>
+  <button class="x" aria-label="Remove course"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></div></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="addRow">Add course</button><button class="btn" id="clrRows">Clear</button></div>
+<div class="result"><div><span class="eyebrow">GPA</span><div class="big" id="gpaOut">3.31</div></div><div style="flex:1 1 240px;display:flex;flex-direction:column;gap:6px"><span id="gpaMsg" class="small"><span class="chip good">Good standing</span> Meets the cumulative graduation threshold (also need 2.50 in major). <span class="muted">(13 credits)</span></span><div class="gauge"><i id="gpaPin" style="left: 82.6923%;"></i></div><div class="gauge-l"><span>0</span><span>2.0 probation line</span><span>2.25 grad</span><span>3.5 honors</span><span>4.0</span></div></div></div>
+<p class="small muted">GPA = Σ(credits × grade points) ÷ credits attempted. Repeated courses: only the highest grade counts.</p></section>
+</div>
+<section class="card" id="probation" data-title="Academic standing: how probation moves"><div class="card-h"><h3>Academic standing: how probation moves</h3><div><span class="chip cat">Catalogue 2025–26</span></div></div>
+<div class="flow">
+ <div class="state s-good"><b>Good standing</b><span class="small muted">Cumulative GPA ≥ 2.0</span></div>
+ <div class="arrow"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M14 6l6 6-6 6"></path></svg><span>cum &lt; 2.0</span></div>
+ <div class="state s-warn"><b>Probation I</b><span class="small muted">Max 13 credits. Stays here if semester GPA ≥ 2.0</span></div>
+ <div class="arrow"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M14 6l6 6-6 6"></path></svg><span>cum &lt; 2.0 and semester &lt; 2.0</span></div>
+ <div class="state s-warn"><b>Probation II</b><span class="small muted">Max 13 credits. Stays here if semester GPA ≥ 2.0</span></div>
+ <div class="arrow"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M14 6l6 6-6 6"></path></svg><span>semester &lt; 2.0 again</span></div>
+ <div class="state s-bad"><b>Suspended</b><span class="small muted">One semester</span></div>
+</div>
+<div class="grid g3 small">
+<div><ul class="clean"><li><span><b>Back to good standing</b> from either probation once cumulative GPA ≥ 2.0 with no failed course.</span></li></ul></div>
+<div><ul class="clean"><li><span><b>Readmission after suspension:</b> after one academic year, full-time study elsewhere with GPA ≥ 2.0, an interview, and re-entry on probation.</span></li></ul></div>
+<div><ul class="clean"><li><span><b>Not cleared</b> by the end of the first readmitted semester leads to dismissal from the faculty.</span></li></ul></div></div></section>
+<div class="grid g2">
+<section class="card" id="graduation" data-title="Graduation requirements"><div class="card-h"><h3>Graduation requirements</h3><div><span class="chip cat">Catalogue 2025–26</span></div></div><div class="grid g2 small">
+<div><span class="eyebrow">Undergraduate</span><ul class="clean check"><li><span>All required credits and all major courses passed.</span></li><li><span>Cumulative GPA ≥ <b>2.25</b> and major GPA ≥ <b>2.50</b>.</span></li><li><span>Apply with the Graduation Form during the last semester (Arabic and English name for the diploma).</span></li><li><span>Graduation fee $300.</span></li></ul></div>
+<div><span class="eyebrow">Graduate</span><ul class="clean check"><li><span>39 credits, thesis or non-thesis.</span></li><li><span>GPA ≥ <b>3.0</b>; no more than 2 grades below B.</span></li><li><span>Repeating a below-B course needs Board of Deans permission.</span></li><li><span>No registration for a semester without a leave = withdrawn.</span></li></ul></div></div></section>
+<section class="card" id="honors" data-title="Honors"><div class="card-h"><h3>Honors</h3><div><span class="chip cat">Catalogue 2025–26</span></div></div><div class="ruler" role="img" aria-label="Cum laude 3.50 to 3.65, Magna 3.65 to 3.80, Summa 3.80 to 4.0">
+<div class="base"></div><div class="seg-b" style="left:0%;width:30%;background:var(--accent);opacity:.8"></div><span class="lb" style="left:15%">Cum laude</span><div class="seg-b" style="left:30%;width:30%;background:var(--navy);opacity:.8"></div><span class="lb" style="left:45%">Magna</span><div class="seg-b" style="left:60%;width:40%;background:var(--good);opacity:.8"></div><span class="lb" style="left:80%">Summa</span>
+<span class="mk" style="left:0%">3.50</span><span class="mk" style="left:30%">3.65</span><span class="mk" style="left:60%">3.80</span><span class="mk" style="left:100%">4.00</span></div>
+<p class="small"><b>Dean's Honor List</b> (each Fall/Spring): full-time, semester GPA ≥ 3.5, no failing or incomplete grades, no probation, no disciplinary action.</p></section>
+</div>
+<section class="card" id="grade-rules" data-title="Grade-related rules"><div class="card-h"><h3>Grade-related rules</h3><div><span class="chip cat">Catalogue 2025–26</span></div></div><div class="grid g3 small">
+<div><ul class="clean"><li><span><b>Incomplete (I):</b> beyond your control, ≥ 60% of work done, request form. Converts to F/FC if not resolved by the calendar deadline.</span></li><li><span><b>Repeat:</b> courses below C may be repeated twice; highest grade counts.</span></li></ul></div>
+<div><ul class="clean"><li><span><b>Attendance:</b> missing one fifth of sessions means you are asked to drop; otherwise F/FC.</span></li><li><span><b>Tardiness:</b> three late arrivals = one absence.</span></li></ul></div>
+<div><ul class="clean"><li><span><b>Change of major:</b> form before the calendar deadline; old-major courses not needed can be dropped from the GPA. Fee $20 same faculty, $25 other faculty.</span></li><li><span><b>Change of grade:</b> only for recording or calculation error.</span></li></ul></div></div></section></div><div class="view" id="view-fees" data-name="Fees &amp; financial aid">
+<div class="vhead"><span class="eyebrow">Students · Catalogue</span><h2>Fees and financial aid · 2025–2026</h2><p>Refunds apply to tuition only. Other fees are never refunded.</p></div>
+<div class="grid g2">
+<section class="card" id="estimator" data-title="Semester cost estimator"><div class="card-h"><h3>Semester cost estimator</h3><span class="chip">Estimate only</span></div>
+<div class="seg" id="lvlSeg"><button aria-pressed="true" data-lvl="ug">Undergraduate · $220/cr</button><button aria-pressed="false" data-lvl="gr">Graduate · $315/cr</button></div>
+<div class="field"><label for="cr">Credits this semester: <span class="mono" id="crOut">15</span></label><input type="range" id="cr" min="1" max="18" value="15"></div>
+<div style="display:flex;flex-direction:column;gap:2px">
+<label class="toggle"><input type="checkbox" id="dSib2"> Sibling discount, 2 siblings enrolled (10%)</label>
+<label class="toggle"><input type="checkbox" id="dSib3"> Sibling discount, 3 siblings enrolled (20%)</label>
+<label class="toggle"><input type="checkbox" id="dAth"> Athletic discount, university team (10%)</label>
+<label class="toggle"><input type="checkbox" id="dNssf" checked=""> Include NSSF annual fee ($60, Lebanese students not covered by a parent)</label></div>
+<div id="estOut"><div class="sum-line"><span>Tuition (15 × $220)</span><span class="mono">$3,300</span></div>
+  
+  <div class="sum-line"><span>Registration</span><span class="mono">$400</span></div><div class="sum-line"><span>Activities, technology, library</span><span class="mono">$250</span></div>
+  <div class="sum-line"><span>NSSF (annual, once a year)</span><span class="mono">$60</span></div>
+  <div class="sum-line total"><span>Estimated semester total</span><span class="mono">$4,010</span></div>
+  </div>
+<p class="small muted">Discounts apply to tuition only. Students registered for only 12 credits are not eligible for financial aid but may pay in instalments.</p></section>
+<section class="card" id="fee-table" data-title="Fee schedule"><div class="card-h"><h3>Fee schedule</h3><div><span class="chip cat">Catalogue 2025–26</span></div></div><div class="tbl-wrap"><table><tbody>
+<tr><td>Undergraduate credit</td><td class="num">$220</td></tr><tr><td>Graduate credit</td><td class="num">$315</td></tr><tr><td>Registration, per semester</td><td class="num">$400</td></tr><tr><td>Activities, yearbook, technology, internet &amp; library, per semester</td><td class="num">$250</td></tr><tr><td>NSSF, per year (when applicable)</td><td class="num">$60 / LBP 5.4M</td></tr><tr><td>Application &amp; admission (incl. placement)</td><td class="num">$50</td></tr><tr><td>Graduation</td><td class="num">$300</td></tr><tr><td>Final exam make-up (no valid reason, if approved)</td><td class="num">$100</td></tr><tr><td>Late payment</td><td class="num">10% of balance</td></tr><tr><td>Reactivation (left up to 2 years)</td><td class="num">$100</td></tr><tr><td>Readmission (left more than 2 years)</td><td class="num">$400</td></tr><tr><td>Change of major: same / other faculty</td><td class="num">$20 / $25</td></tr><tr><td>Petition</td><td class="num">$10</td></tr><tr><td>Transcript</td><td class="num">$20</td></tr><tr><td>Certificate / attestation</td><td class="num">$10</td></tr><tr><td>Diploma duplicate · courier shipping</td><td class="num">$100 · $50</td></tr><tr><td>Cap &amp; gown deposit (refund $75)</td><td class="num">$100</td></tr><tr><td>Alumni ID card</td><td class="num">$10</td></tr>
+</tbody></table></div></section>
+</div>
+<section class="card" id="refund" data-title="Withdrawal refund timeline (Fall and Spring)"><div class="card-h"><h3>Withdrawal refund timeline (Fall and Spring)</h3><div><span class="chip cat">Catalogue 2025–26</span></div></div><div class="scale"><div class="scale-row" style="grid-template-columns:minmax(120px,240px) minmax(0,1fr) 48px"><span class="small">Before classes begin</span><div class="bar"><i style="width:100%;background:var(--good)"></i></div><span class="mono">100%</span></div><div class="scale-row" style="grid-template-columns:minmax(120px,240px) minmax(0,1fr) 48px"><span class="small">During week 1 of classes</span><div class="bar"><i style="width:75%;background:var(--good)"></i></div><span class="mono">75%</span></div><div class="scale-row" style="grid-template-columns:minmax(120px,240px) minmax(0,1fr) 48px"><span class="small">During week 2 of classes</span><div class="bar"><i style="width:50%;background:var(--good)"></i></div><span class="mono">50%</span></div><div class="scale-row" style="grid-template-columns:minmax(120px,240px) minmax(0,1fr) 48px"><span class="small">After week 2, or any summer withdrawal</span><div class="bar"><i style="width:1%;background:var(--bad)"></i></div><span class="mono">0%</span></div></div>
+<p class="small muted">For a justifiable reason, after registration. Withdrawing from individual courses (W) is never refunded.</p></section>
+<div class="grid g2">
+<section class="card" id="aid-types" data-title="Types of financial aid"><div class="card-h"><h3>Types of financial aid</h3><div><span class="chip cat">Catalogue 2025–26</span></div></div><div class="tbl-wrap"><table><tbody>
+<tr><td><b>Standard financial aid</b></td><td class="small">Working students with no time for work-study; students who lose a parent</td></tr><tr><td><b>Work-study</b></td><td class="small">Students on the aid list; hours set by the committee, timesheets monthly</td></tr><tr><td><b>President Grant</b></td><td class="small">At the President's discretion</td></tr><tr><td><b>Sibling</b></td><td class="small">10% each; 20% each for three siblings</td></tr><tr><td><b>Athletic</b></td><td class="small">10% for official team members</td></tr><tr><td><b>Corporate</b></td><td class="small">Per agreement with an institution</td></tr><tr><td><b>Staff</b></td><td class="small">Family 25%; children of staff 100%</td></tr><tr><td><b>Scholarships</b></td><td class="small">High GPA, from remaining aid budget</td></tr><tr><td><b>Designated grant</b></td><td class="small">Criteria set by the donor</td></tr></tbody></table></div></section>
+<section class="card" id="aid-elig" data-title="Keeping your aid"><div class="card-h"><h3>Keeping your aid</h3><div><span class="chip cat">Catalogue 2025–26</span></div></div><ul class="clean check"><li><span>Cumulative GPA ≥ <b>2.4</b> (new students: need-based for one year; GPA applies after the first semester).</span></li><li><span>Pass <b>15 or more credits</b> each semester.</span></li><li><span>No disciplinary action.</span></li><li><span>No outstanding balance at semester end.</span></li><li><span>Total aid from AUT and outside sources cannot exceed tuition; declare outside aid in writing.</span></li></ul>
+<p class="small muted">Granted for one academic year (October to June); renew by re-applying. Appeals go to the University Council.</p></section>
+</div>
+<section class="card" id="aid-steps" data-title="Financial aid application"><div class="card-h"><h3>Financial aid application</h3><div><span class="chip cat">Catalogue 2025–26</span></div></div><div class="tl" id="tl-aid"><div class="tl-track" role="tablist" aria-label="Financial aid steps"><button class="tl-node" role="tab" aria-selected="true" data-tl="aid" data-k="0">
+    <span class="dot">1</span><span class="txt"><span class="lbl">Get the form</span></span></button><button class="tl-node" role="tab" aria-selected="false" data-tl="aid" data-k="1">
+    <span class="dot">2</span><span class="txt"><span class="lbl">Complete &amp; sign</span></span></button><button class="tl-node" role="tab" aria-selected="false" data-tl="aid" data-k="2">
+    <span class="dot">3</span><span class="txt"><span class="lbl">Submit by deadline</span></span></button><button class="tl-node" role="tab" aria-selected="false" data-tl="aid" data-k="3">
+    <span class="dot">4</span><span class="txt"><span class="lbl">Interview</span></span></button><button class="tl-node" role="tab" aria-selected="false" data-tl="aid" data-k="4">
+    <span class="dot">5</span><span class="txt"><span class="lbl">Council decision</span></span></button><button class="tl-node" role="tab" aria-selected="false" data-tl="aid" data-k="5">
+    <span class="dot">6</span><span class="txt"><span class="lbl">Renew yearly</span></span></button></div>
+    <div class="tl-detail" aria-live="polite" id="tld-aid"><div class="meta"><span class="eyebrow">Step 1 of 6</span><span class="chip">Financial Aid Office</span></div>
+    <h4>Get the form</h4><p class="muted">Pick up the application. New students submit through the Office of Admissions.</p></div>
+    <div class="tl-nav"><button class="btn" data-tlnav="aid" data-d="-1" disabled="">Previous</button><button class="btn primary" data-tlnav="aid" data-d="1">Next step</button></div>
+    <div hidden="" class="tl-all">Get the form Pick up the application. New students submit through the Office of Admissions.  Complete &amp; sign Fill accurately; both sign. Attach official documents proving the information.  Submit by deadline Deadline is announced on aut.edu. Misleading information leads to rejection or repayment.  Interview Interview with the student and parents or guardian.  Council decision The council (appointed 1 June to 31 May) allocates the annual budget. You are informed once decided.  Renew yearly Aid runs October to June and must be re-applied for while eligibility holds. </div></div></section></div><div class="view" id="view-services" data-name="Services &amp; procedures">
+<div class="vhead"><span class="eyebrow">Students · Catalogue</span><h2>Services and procedures</h2><p>Step-by-step routes for the requests students make most, followed by the services on campus.</p></div>
+<section class="card" id="diploma" data-title="Collecting your diploma"><div class="card-h"><h3>Collecting your diploma</h3><div><span class="chip cat">Catalogue 2025–26</span></div></div><div class="tl" id="tl-dip"><div class="tl-track" role="tablist" aria-label="Diploma steps"><button class="tl-node" role="tab" aria-selected="true" data-tl="dip" data-k="0">
+    <span class="dot">1</span><span class="txt"><span class="lbl">Request form</span></span></button><button class="tl-node" role="tab" aria-selected="false" data-tl="dip" data-k="1">
+    <span class="dot">2</span><span class="txt"><span class="lbl">Clear dues</span></span></button><button class="tl-node" role="tab" aria-selected="false" data-tl="dip" data-k="2">
+    <span class="dot">3</span><span class="txt"><span class="lbl">Library clearance</span></span></button><button class="tl-node" role="tab" aria-selected="false" data-tl="dip" data-k="3">
+    <span class="dot">4</span><span class="txt"><span class="lbl">Receive diploma</span></span></button><button class="tl-node opt" role="tab" aria-selected="false" data-tl="dip" data-k="4">
+    <span class="dot">5</span><span class="txt"><span class="lbl">Alumni card</span></span></button><button class="tl-node" role="tab" aria-selected="false" data-tl="dip" data-k="5">
+    <span class="dot">6</span><span class="txt"><span class="lbl">Alumni form</span></span></button><button class="tl-node" role="tab" aria-selected="false" data-tl="dip" data-k="6">
+    <span class="dot">7</span><span class="txt"><span class="lbl">Exit survey</span></span></button></div>
+    <div class="tl-detail" aria-live="polite" id="tld-dip"><div class="meta"><span class="eyebrow">Step 1 of 7</span><span class="chip">Graduate</span></div>
+    <h4>Request form</h4><p class="muted">Complete the "Request to Obtain Diploma" form with ID. A designee needs a copy of your ID and your signed authorisation.</p></div>
+    <div class="tl-nav"><button class="btn" data-tlnav="dip" data-d="-1" disabled="">Previous</button><button class="btn primary" data-tlnav="dip" data-d="1">Next step</button></div>
+    <div hidden="" class="tl-all">Request form Complete the "Request to Obtain Diploma" form with ID. A designee needs a copy of your ID and your signed authorisation.  Clear dues Clear any outstanding item at your campus Business Office.  Library clearance Get both signatures on the form.  Receive diploma Return the signed form; the Registrar hands over the diploma and signs the form.  Alumni card Swap your student ID for an Alumni card ($10).  Alumni form Fill in the Alumni Association Form.  Exit survey Complete the Graduate Exit Survey; the original form is filed at the Registrar. </div></div></section>
+<section class="card" id="illness" data-title="Absence because of illness"><div class="card-h"><h3>Absence because of illness</h3><div><span class="chip cat">Catalogue 2025–26</span></div></div><div class="tl" id="tl-ill"><div class="tl-track" role="tablist" aria-label="Illness absence steps"><button class="tl-node" role="tab" aria-selected="true" data-tl="ill" data-k="0">
+    <span class="dot">1</span><span class="txt"><span class="lbl">See the physician</span></span></button><button class="tl-node" role="tab" aria-selected="false" data-tl="ill" data-k="1">
+    <span class="dot">2</span><span class="txt"><span class="lbl">Submit within 2 days</span><span class="when">≤ 2 business days</span></span></button><button class="tl-node" role="tab" aria-selected="false" data-tl="ill" data-k="2">
+    <span class="dot">3</span><span class="txt"><span class="lbl">Physician approves</span></span></button><button class="tl-node" role="tab" aria-selected="false" data-tl="ill" data-k="3">
+    <span class="dot">4</span><span class="txt"><span class="lbl">Show instructors</span></span></button><button class="tl-node" role="tab" aria-selected="false" data-tl="ill" data-k="4">
+    <span class="dot">5</span><span class="txt"><span class="lbl">Make-up arranged</span></span></button></div>
+    <div class="tl-detail" aria-live="polite" id="tld-ill"><div class="meta"><span class="eyebrow">Step 1 of 5</span><span class="chip">Student</span></div>
+    <h4>See the physician</h4><p class="muted">Consult the university physician (office AG108), who may issue a medical report. Or bring a report from your own doctor.</p></div>
+    <div class="tl-nav"><button class="btn" data-tlnav="ill" data-d="-1" disabled="">Previous</button><button class="btn primary" data-tlnav="ill" data-d="1">Next step</button></div>
+    <div hidden="" class="tl-all">See the physician Consult the university physician (office AG108), who may issue a medical report. Or bring a report from your own doctor.  Submit within 2 days Outside reports go to the university physician (AG108) or via Student Affairs (AD201) within two business days, or they may be rejected.  Physician approves A copy of the approved report goes to your Dean.  Show instructors Present the original approved report to each instructor.  Make-up arranged The instructor arranges make-up work or exams. Reports not approved by the physician are not honoured. </div></div></section>
+<div class="grid g2">
+<section class="card" id="withdraw" data-title="Dropping and withdrawing"><div class="card-h"><h3>Dropping and withdrawing</h3><div><span class="chip cat">Catalogue 2025–26</span></div></div><div class="tbl-wrap"><table><thead><tr><th>Action</th><th>When</th><th>Result</th></tr></thead><tbody>
+<tr><td><b>Drop / add</b></td><td>Drop &amp; add period only</td><td>No record; no adding afterwards</td></tr>
+<tr><td><b>Withdraw (W)</b></td><td>Until the calendar withdrawal deadline</td><td>W on transcript, no refund</td></tr>
+<tr><td><b>Administrative withdrawal (AW)</b></td><td>Form before the last day of classes</td><td>All courses AW; supporting documents needed</td></tr>
+<tr><td><b>Leave the university</b></td><td>Up to 2 years away</td><td>Reactivation form ($100), 2 weeks before term</td></tr>
+<tr><td><b>Away more than 2 years</b></td><td>Any time</td><td>Readmission application ($400)</td></tr></tbody></table></div></section>
+<section class="card" id="quick-svc" data-title="Turnaround times"><div class="card-h"><h3>Turnaround times</h3><div><span class="chip cat">Catalogue 2025–26</span></div></div><div class="scale"><div class="scale-row" style="grid-template-columns:minmax(120px,190px) minmax(0,1fr) 110px"><span class="small">Placement result (SMS)</span><div class="bar"><i style="width:20%;background:var(--accent)"></i></div><span class="mono small">48 h</span></div><div class="scale-row" style="grid-template-columns:minmax(120px,190px) minmax(0,1fr) 110px"><span class="small">Transcript</span><div class="bar"><i style="width:30%;background:var(--accent)"></i></div><span class="mono small">72 h</span></div><div class="scale-row" style="grid-template-columns:minmax(120px,190px) minmax(0,1fr) 110px"><span class="small">Petition decision</span><div class="bar"><i style="width:35%;background:var(--accent)"></i></div><span class="mono small">3 working days</span></div><div class="scale-row" style="grid-template-columns:minmax(120px,190px) minmax(0,1fr) 110px"><span class="small">Conduct investigation starts</span><div class="bar"><i style="width:50%;background:var(--accent)"></i></div><span class="mono small">5 working days</span></div><div class="scale-row" style="grid-template-columns:minmax(120px,190px) minmax(0,1fr) 110px"><span class="small">Medical report deadline</span><div class="bar"><i style="width:20%;background:var(--accent)"></i></div><span class="mono small">2 business days</span></div></div></section>
+</div>
+<section class="card" id="campus" data-title="Campus services"><div class="card-h"><h3>Campus services</h3><div><span class="chip cat">Catalogue 2025–26</span></div></div><div class="grid g3 small">
+<div><ul class="clean"><li><span><b>Computer labs &amp; portal</b> (SIS / Power Campus); IT short courses each semester.</span></li><li><span><b>Writing Assistance Center</b> in the English Department, open to all students.</span></li><li><span><b>Free tutoring</b> in English and Mathematics through the Student Success Office.</span></li></ul></div>
+<div><ul class="clean"><li><span><b>Library:</b> 2 books for 14 days, renewable once; $2 per day late. No phones, food or drink.</span></li><li><span><b>Cafeteria</b> Mon–Fri 7:30–17:00.</span></li><li><span><b>Parking</b> with a car sticker; bookstore and copy center.</span></li></ul></div>
+<div><ul class="clean"><li><span><b>Health:</b> 24-hour accident insurance; NSSF for Lebanese students; first aid via Student Affairs.</span></li><li><span><b>Guidance &amp; counseling</b>, career programs, clubs, International Students Program.</span></li><li><span><b>Student Success:</b> Summer Orientation Program, Year-Long Program, Parent Participation Program.</span></li></ul></div></div></section></div><div class="view" id="view-conduct" data-name="Code of conduct">
+<div class="vhead"><span class="eyebrow">Students · Catalogue</span><h2>Student code of conduct</h2><p>Academic violations are handled by the course instructor (the dean decides if Student Affairs is involved). Non-academic violations go to the Disciplinary Committee, or the Ethical Committee for severe cases.</p></div>
+<div class="grid g2">
+<section class="card" id="sanctions" data-title="Sanction ladder"><div class="card-h"><h3>Sanction ladder</h3><div><span class="chip cat">Catalogue 2025–26</span></div></div><div class="ladder"><div class="rung"><div class="lvl" style="background:var(--info-soft)"></div><div class="body"><b>Warning</b><span class="small muted">Oral or written, recorded. e.g. smoking in prohibited areas.</span></div></div><div class="rung"><div class="lvl" style="background:var(--accent-soft)"></div><div class="body"><b>Reprimand</b><span class="small muted">Written disapproval. e.g. inadvertent plagiarism.</span></div></div><div class="rung"><div class="lvl" style="background:var(--warn)"></div><div class="body"><b>Dean's warning</b><span class="small muted">Written. Only two allowed across your time at AUT; may be petitioned off the transcript. e.g. plagiarism, harassment.</span></div></div><div class="rung"><div class="lvl" style="background:var(--bad)"></div><div class="body"><b>Suspension</b><span class="small muted">Fixed period, on the permanent record. Return only on Ethical Committee recommendation.</span></div></div><div class="rung"><div class="lvl" style="background:var(--ink)"></div><div class="body"><b>Expulsion</b><span class="small muted">Indefinite, on the permanent record. e.g. weapons, endangering public safety.</span></div></div></div></section>
+<section class="card" id="cheating" data-title="If a student is caught cheating in an exam"><div class="card-h"><h3>If a student is caught cheating in an exam</h3><div><span class="chip cat">Catalogue 2025–26</span> <span class="chip hb">Faculty Manual 2023–24</span></div></div><div class="tl" id="tl-cheat"><div class="tl-track" role="tablist" aria-label="Cheating procedure"><button class="tl-node" role="tab" aria-selected="true" data-tl="cheat" data-k="0">
+    <span class="dot">1</span><span class="txt"><span class="lbl">ID recorded</span></span></button><button class="tl-node" role="tab" aria-selected="false" data-tl="cheat" data-k="1">
+    <span class="dot">2</span><span class="txt"><span class="lbl">Evidence attached</span></span></button><button class="tl-node" role="tab" aria-selected="false" data-tl="cheat" data-k="2">
+    <span class="dot">3</span><span class="txt"><span class="lbl">Exam may continue</span></span></button><button class="tl-node" role="tab" aria-selected="false" data-tl="cheat" data-k="3">
+    <span class="dot">4</span><span class="txt"><span class="lbl">Report forwarded</span></span></button></div>
+    <div class="tl-detail" aria-live="polite" id="tld-cheat"><div class="meta"><span class="eyebrow">Step 1 of 4</span><span class="chip">Proctor</span></div>
+    <h4>ID recorded</h4><p class="muted">The proctor takes the student ID to record the incident.</p></div>
+    <div class="tl-nav"><button class="btn" data-tlnav="cheat" data-d="-1" disabled="">Previous</button><button class="btn primary" data-tlnav="cheat" data-d="1">Next step</button></div>
+    <div hidden="" class="tl-all">ID recorded The proctor takes the student ID to record the incident.  Evidence attached Slips or objects used are attached to the report.  Exam may continue The student may finish. Refusing the ID, or a second offence, means leaving the room.  Report forwarded Signed report goes to the instructor (catalogue) or chairperson and Disciplinary Committee (manual), with a copy to the dean. </div></div></section>
+</div>
+<div class="grid g2">
+<section class="card" id="appeal" data-title="Complaints and appeals"><div class="card-h"><h3>Complaints and appeals</h3><div><span class="chip cat">Catalogue 2025–26</span></div></div><ul class="clean"><li><span><b>Complaint:</b> in writing to any faculty member, chair or official, with details and evidence. Investigation normally starts within 5 working days. Good-faith reporters are protected.</span></li><li><span><b>Appeal grounds:</b> procedural error · new evidence · unsupported conclusion · disproportionate sanction.</span></li><li><span><b>Appeal to:</b> the dean (faculty decisions), the Disciplinary Committee or the Ethical Committee, whichever decided. The Ethical Committee decision is final; sanctions can go up, down or away.</span></li></ul></section>
+<section class="card" id="rights" data-title="Student rights &amp; the committee"><div class="card-h"><h3>Student rights &amp; the committee</h3><div><span class="chip cat">Catalogue 2025–26</span></div></div><ul class="clean check"><li><span>Due process and a fair hearing</span></li><li><span>To know the allegations and see the evidence</span></li><li><span>To appeal</span></li><li><span>Confidentiality during investigations</span></li><li><span>Representation or accompaniment at hearings</span></li></ul>
+<p class="small muted"><b>Faculty Disciplinary Committee:</b> Dean (chair), one chairperson, one faculty member, a Student Affairs member, one student representative. Records kept up to 5 years by Student Affairs.</p></section>
+</div>
+<section class="card" id="prohibited" data-title="Prohibited conduct"><div class="card-h"><h3>Prohibited conduct</h3><div><span class="chip cat">Catalogue 2025–26</span></div></div><div style="display:flex;flex-wrap:wrap;gap:6px"><span class="chip">Alcohol and/or drugs</span><span class="chip">Bribery</span><span class="chip">Collusion</span><span class="chip">Damage to property</span><span class="chip">Discrimination / harassment</span><span class="chip">Disruption</span><span class="chip">Failure to comply</span><span class="chip">Harm to persons</span><span class="chip">Invasion of privacy</span><span class="chip">Misleading information</span><span class="chip">Theft</span><span class="chip">Violation of law or rules</span><span class="chip">Weapons</span></div></section></div><div class="view" id="view-faculty" data-name="Faculty career">
+<div class="vhead"><span class="eyebrow">Faculty · Manual</span><h2>Faculty career: appointment, promotion and leave</h2><p>Personnel deliberations are strictly confidential at every level.</p></div>
+<section class="card" id="promo" data-title="Promotion clock by rank"><div class="card-h"><h3>Promotion clock by rank</h3><div><span class="chip hb">Faculty Manual 2023–24</span></div></div>
+<div style="display:flex;flex-direction:column;gap:4px"><span class="small"><b>Assistant professor</b></span>
+  <div class="ruler" style="height:58px" role="img" aria-label="Assistant professor timeline over 8 years"><div class="base"></div>
+  <div class="seg-b" style="left:0%;width:62.5%;background:var(--navy);opacity:.85"></div><div class="seg-b" style="left:62.5%;width:25%;background:var(--accent);opacity:.85"></div><div class="seg-b" style="left:87.5%;width:12.5%;background:var(--bad);opacity:.85"></div>
+  <span class="mk" style="left:68.75%">30 Jun: prepare file</span><span class="mk" style="left:93.75%">Terminal</span>
+  <span class="lb" style="left:6.25%">Y1</span><span class="lb" style="left:18.75%">Y2</span><span class="lb" style="left:31.25%">Y3</span><span class="lb" style="left:43.75%">Y4</span><span class="lb" style="left:56.25%">Y5</span><span class="lb" style="left:68.75%">Y6</span><span class="lb" style="left:81.25%">Y7</span><span class="lb" style="left:93.75%">Y8</span></div></div>
+<div style="display:flex;flex-direction:column;gap:4px"><span class="small"><b>Associate professor</b></span>
+  <div class="ruler" style="height:58px" role="img" aria-label="Associate professor timeline over 11 years"><div class="base"></div>
+  <div class="seg-b" style="left:0%;width:54.54545454545454%;background:var(--navy);opacity:.85"></div><div class="seg-b" style="left:54.54545454545454%;width:36.36363636363637%;background:var(--accent);opacity:.85"></div><div class="seg-b" style="left:90.9090909090909%;width:9.090909090909092%;background:var(--bad);opacity:.85"></div>
+  <span class="mk" style="left:59.09090909090909%">Apply</span><span class="mk" style="left:68.18181818181817%">30 Jun notice</span><span class="mk" style="left:95.45454545454545%">Terminal</span>
+  <span class="lb" style="left:4.545454545454546%">Y1</span><span class="lb" style="left:13.636363636363635%">Y2</span><span class="lb" style="left:22.727272727272727%">Y3</span><span class="lb" style="left:31.818181818181817%">Y4</span><span class="lb" style="left:40.909090909090914%">Y5</span><span class="lb" style="left:50%">Y6</span><span class="lb" style="left:59.09090909090909%">Y7</span><span class="lb" style="left:68.18181818181817%">Y8</span><span class="lb" style="left:77.27272727272727%">Y9</span><span class="lb" style="left:86.36363636363636%">Y10</span><span class="lb" style="left:95.45454545454545%">Y11</span></div></div>
+<div class="grid g3 small">
+<div><ul class="clean"><li><span><b>Assistant:</b> initial 2-year appointment, renewed every two years; must be promoted by end of year 7.</span></li></ul></div>
+<div><ul class="clean"><li><span><b>Associate:</b> apply by the start of year 7; promoted by end of year 10.</span></li></ul></div>
+<div><ul class="clean"><li><span><b>Professor:</b> 7-year initial term, renewable for 3, 5 or 7 years. Promotion to full professor by the BOT.</span></li></ul></div></div>
+<p class="small muted">The clock can stop for serious health, humanitarian reasons, maternity or heavy administrative duties (Dean recommends, Provost approves). Leaves count as service. Unsuccessful candidates may resubmit after one year.</p></section>
+<section class="card" id="promo-route" data-title="Promotion file route"><div class="card-h"><h3>Promotion file route</h3><div><span class="chip hb">Faculty Manual 2023–24</span></div></div><div class="tl" id="tl-promo"><div class="tl-track" role="tablist" aria-label="Promotion route"><button class="tl-node" role="tab" aria-selected="true" data-tl="promo" data-k="0">
+    <span class="dot">1</span><span class="txt"><span class="lbl">Candidate applies</span></span></button><button class="tl-node" role="tab" aria-selected="false" data-tl="promo" data-k="1">
+    <span class="dot">2</span><span class="txt"><span class="lbl">Department vote</span></span></button><button class="tl-node" role="tab" aria-selected="false" data-tl="promo" data-k="2">
+    <span class="dot">3</span><span class="txt"><span class="lbl">Dean</span></span></button><button class="tl-node" role="tab" aria-selected="false" data-tl="promo" data-k="3">
+    <span class="dot">4</span><span class="txt"><span class="lbl">Provost</span></span></button><button class="tl-node" role="tab" aria-selected="false" data-tl="promo" data-k="4">
+    <span class="dot">5</span><span class="txt"><span class="lbl">Decision</span></span></button></div>
+    <div class="tl-detail" aria-live="polite" id="tld-promo"><div class="meta"><span class="eyebrow">Step 1 of 5</span><span class="chip">Faculty member</span></div>
+    <h4>Candidate applies</h4><p class="muted">Submits the promotion file (CV, publications, teaching portfolio).</p></div>
+    <div class="tl-nav"><button class="btn" data-tlnav="promo" data-d="-1" disabled="">Previous</button><button class="btn primary" data-tlnav="promo" data-d="1">Next step</button></div>
+    <div hidden="" class="tl-all">Candidate applies Submits the promotion file (CV, publications, teaching portfolio).  Department vote Special meeting, secret ballot; the candidate leaves the room. Chairperson does not vote but writes a separate opinion.  Dean Receives minutes and the chair's input, adds own recommendation.  Provost Reviews and forwards with input.  Decision President decides; promotion to full professor is made by the Board of Trustees. </div></div></section>
+<div class="grid g3">
+<section class="card" id="crit-teach" data-title="Teaching criteria"><div class="card-h"><h3>Teaching criteria</h3><div><span class="chip hb">Faculty Manual 2023–24</span></div></div><ul class="clean"><li><span>Course outcomes achieved and student evaluations</span></li><li><span>Up-to-date technology and innovative pedagogy</span></li><li><span>Ethics and sustainability in content</span></li><li><span>Supervising theses and projects</span></li><li><span>Office hours, teaching awards</span></li><li><span><b>Evidence:</b> evaluations, exit interviews, class visits, teaching portfolio</span></li></ul></section>
+<section class="card" id="crit-res" data-title="Research criteria"><div class="card-h"><h3>Research criteria</h3><div><span class="chip hb">Faculty Manual 2023–24</span></div></div><ul class="clean"><li><span>High-impact refereed journals and conferences</span></li><li><span>Books, monographs, juried creative work</span></li><li><span>Citations and interdisciplinary collaboration</span></li><li><span>Grant proposals, funded or not</span></li><li><span>Fellowships, awards, editing and reviewing</span></li></ul></section>
+<section class="card" id="crit-serv" data-title="Service criteria"><div class="card-h"><h3>Service criteria</h3><div><span class="chip hb">Faculty Manual 2023–24</span></div></div><ul class="clean"><li><span>Committee work at all levels</span></li><li><span>Chairing departments or taskforces</span></li><li><span>Mentoring new faculty</span></li><li><span>Invited talks, organising conferences</span></li><li><span>Service to agencies, boards and the community</span></li></ul></section>
+</div>
+<section class="card" id="leave" data-title="Leave policies"><div class="card-h"><h3>Leave policies</h3><div><span class="chip hb">Faculty Manual 2023–24</span></div></div><div class="tbl-wrap"><table><thead><tr><th>Leave</th><th>Who / when eligible</th><th>Length</th><th>Key condition</th></tr></thead><tbody>
+<tr><td><b>Annual</b></td><td>Regular full-time</td><td class="mono">30 days/yr</td><td>Deferral only with Dean approval, until 31 Dec of next year</td></tr>
+<tr><td><b>Paid research leave</b></td><td>Professorial ranks after 4 years; again after 3 more</td><td class="mono">1 semester</td><td>Written plan to Dean via chair ≥ 6 months before; return for 1 semester or repay</td></tr>
+<tr><td><b>Sick</b></td><td>&lt; 3 years service / ≥ 3 years</td><td class="mono">30 days / 1 sem.</td><td>Physician statement for more than 3 working days; not cumulative</td></tr>
+<tr><td><b>Maternity</b></td><td>All professorial ranks after 1 year</td><td class="mono">1 term relief</td><td>Before 1 year: 49 days paid</td></tr>
+<tr><td><b>Without pay</b></td><td>Not in first year (max 6 months exceptionally)</td><td class="mono">≤ 1 sem.</td><td>Dean recommends, Provost and President approve; 2 terms before the next one</td></tr>
+<tr><td><b>Home leave</b></td><td>Non-Lebanese professors after 4 years</td><td class="mono">1 month</td><td>Reappointed ≥ 2 more years; return for 1 year or repay</td></tr></tbody></table></div>
+<div class="callout"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20z"></path><path d="M12 10v4M12 17v.5"></path></svg><span>Not back within <b>8 days</b> after a research leave or leave without pay, without approval, counts as ending the contract.</span></div></section>
+<div class="grid g2">
+<section class="card" id="research-leave" data-title="Research leave route"><div class="card-h"><h3>Research leave route</h3><div><span class="chip hb">Faculty Manual 2023–24</span></div></div><div class="tl" id="tl-rl"><div class="tl-track" role="tablist" aria-label="Research leave route"><button class="tl-node" role="tab" aria-selected="true" data-tl="rl" data-k="0">
+    <span class="dot">1</span><span class="txt"><span class="lbl">Plan to chair</span><span class="when">≥ 6 months before</span></span></button><button class="tl-node" role="tab" aria-selected="false" data-tl="rl" data-k="1">
+    <span class="dot">2</span><span class="txt"><span class="lbl">Dean decides</span></span></button><button class="tl-node" role="tab" aria-selected="false" data-tl="rl" data-k="2">
+    <span class="dot">3</span><span class="txt"><span class="lbl">Board of Deans</span></span></button><button class="tl-node" role="tab" aria-selected="false" data-tl="rl" data-k="3">
+    <span class="dot">4</span><span class="txt"><span class="lbl">Final approval</span></span></button><button class="tl-node" role="tab" aria-selected="false" data-tl="rl" data-k="4">
+    <span class="dot">5</span><span class="txt"><span class="lbl">Report on return</span></span></button></div>
+    <div class="tl-detail" aria-live="polite" id="tld-rl"><div class="meta"><span class="eyebrow">Step 1 of 5</span><span class="chip">Faculty member</span></div>
+    <h4>Plan to chair</h4><p class="muted">Detailed scholarly plan, plus any outside remuneration or travel allowance.</p></div>
+    <div class="tl-nav"><button class="btn" data-tlnav="rl" data-d="-1" disabled="">Previous</button><button class="btn primary" data-tlnav="rl" data-d="1">Next step</button></div>
+    <div hidden="" class="tl-all">Plan to chair Detailed scholarly plan, plus any outside remuneration or travel allowance.  Dean decides Approves or rejects after the chair's recommendation.  Board of Deans Only approved plans are forwarded for BOD consideration.  Final approval Faculty member signs the terms and repayment agreement.  Report on return Report to chair and Dean; complete at least one semester of service. </div></div></section>
+<section class="card" id="outside" data-title="Outside work and conflicts"><div class="card-h"><h3>Outside work and conflicts</h3><div><span class="chip hb">Faculty Manual 2023–24</span></div></div><ul class="clean"><li><span>Outside professional activity: at most <b>1 day a week</b> (16 days per Fall/Spring term, 10 in summer), with the Dean's written approval.</span></li><li><span>Teaching at another institution needs the President's permission.</span></li><li><span>Declare affiliations with firms AUT deals with, including family, on appointment and when they change.</span></li><li><span>No partisan political activity on campus.</span></li><li><span>Grievances go to the President, who may appoint an ad-hoc committee (decision normally within one month + two weeks).</span></li></ul></section>
+</div></div><div class="view" id="view-teaching" data-name="Teaching &amp; exams">
+<div class="vhead"><span class="eyebrow">Faculty · Manual</span><h2>Teaching, advising and exams</h2><p>All campuses sit the same exam on the same day and time.</p></div>
+<section class="card" id="exam-flow" data-title="Exam cycle, from questions to grade file"><div class="card-h"><h3>Exam cycle, from questions to grade file</h3><div><span class="chip hb">Faculty Manual 2023–24</span></div></div><div class="tl" id="tl-exam"><div class="tl-track" role="tablist" aria-label="Exam cycle"><button class="tl-node" role="tab" aria-selected="true" data-tl="exam" data-k="0">
+    <span class="dot">1</span><span class="txt"><span class="lbl">Questions to Dean's assistant</span><span class="when">Exam − 5 days</span></span></button><button class="tl-node" role="tab" aria-selected="false" data-tl="exam" data-k="1">
+    <span class="dot">2</span><span class="txt"><span class="lbl">Proctor package</span><span class="when">Exam − 2 days</span></span></button><button class="tl-node" role="tab" aria-selected="false" data-tl="exam" data-k="2">
+    <span class="dot">3</span><span class="txt"><span class="lbl">Student clearance</span><span class="when">Exam − 2 days</span></span></button><button class="tl-node" role="tab" aria-selected="false" data-tl="exam" data-k="3">
+    <span class="dot">4</span><span class="txt"><span class="lbl">Exam day</span><span class="when">Exam day</span></span></button><button class="tl-node" role="tab" aria-selected="false" data-tl="exam" data-k="4">
+    <span class="dot">5</span><span class="txt"><span class="lbl">Grades submitted</span><span class="when">+ 72 hours</span></span></button><button class="tl-node" role="tab" aria-selected="false" data-tl="exam" data-k="5">
+    <span class="dot">6</span><span class="txt"><span class="lbl">Course Archive File</span><span class="when">+ 1 week</span></span></button><button class="tl-node" role="tab" aria-selected="false" data-tl="exam" data-k="6">
+    <span class="dot">7</span><span class="txt"><span class="lbl">Grade petitions close</span><span class="when">+ 2 weeks</span></span></button></div>
+    <div class="tl-detail" aria-live="polite" id="tld-exam"><div class="meta"><span class="eyebrow">Step 1 of 7</span><span class="chip">Instructor</span></div>
+    <h4>Questions to Dean's assistant</h4><p class="muted">Soft copy in absolute secrecy. The assistant prints for Halat and sends to the North and Akkar exam coordinators.</p></div>
+    <div class="tl-nav"><button class="btn" data-tlnav="exam" data-d="-1" disabled="">Previous</button><button class="btn primary" data-tlnav="exam" data-d="1">Next step</button></div>
+    <div hidden="" class="tl-all">Questions to Dean's assistant Soft copy in absolute secrecy. The assistant prints for Halat and sends to the North and Akkar exam coordinators.  Proctor package Head proctor receives proctor list, registrar roster, attendance sheet and misconduct sheet.  Student clearance Students with unpaid dues cannot sit the final and receive FC until settled.  Exam day Sealed envelope, roster signed by each student, bags and phones outside, IDs checked.  Grades submitted Submit to the Dean's office and stay available 72 hours after grades are announced.  Course Archive File Submit the CAF per Dean's office guidelines.  Grade petitions close No change of grade after this deadline (manual). Missed final: excuse within 1 week; make-up within 1 month of next term. </div></div></section>
+<div class="grid g2">
+<section class="card" id="grade-dist" data-title="Suggested course grade distribution"><div class="card-h"><h3>Suggested course grade distribution</h3><div><span class="chip hb">Faculty Manual 2023–24</span></div></div><div class="donut-wrap">
+<svg width="160" height="160" viewBox="0 0 42 42" role="img" aria-label="Final exam 30, projects 25, midterm 20, second test 15, first test 10 percent">
+<circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--navy)" stroke-width="6" stroke-dasharray="29.4 70.6" stroke-dashoffset="25"></circle><circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--accent)" stroke-width="6" stroke-dasharray="24.4 75.6" stroke-dashoffset="-5"></circle><circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--good)" stroke-width="6" stroke-dasharray="19.4 80.6" stroke-dashoffset="-30"></circle><circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--warn)" stroke-width="6" stroke-dasharray="14.4 85.6" stroke-dashoffset="-50"></circle><circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--ink-3)" stroke-width="6" stroke-dasharray="9.4 90.6" stroke-dashoffset="-65"></circle><text x="21" y="22.5" text-anchor="middle" font-size="5" fill="var(--ink)" font-family="IBM Plex Mono, monospace">100%</text>
+</svg>
+<div class="legend"><span><i style="background:var(--navy)"></i><span class="mono">30%</span> Final exam</span><span><i style="background:var(--accent)"></i><span class="mono">25%</span> Projects, applications, assignments (≥ 2)</span><span><i style="background:var(--good)"></i><span class="mono">20%</span> Midterm</span><span><i style="background:var(--warn)"></i><span class="mono">15%</span> Second test</span><span><i style="background:var(--ink-3)"></i><span class="mono">10%</span> First test</span></div></div>
+<p class="small muted">3–4 solid exams and at least 2 other graded activities per course.</p></section>
+<section class="card" id="ft-duties" data-title="Full-time faculty load and duties"><div class="card-h"><h3>Full-time faculty load and duties</h3><div><span class="chip hb">Faculty Manual 2023–24</span></div></div><ul class="clean"><li><span>Teach <b>12–15 credits</b> per semester; advise students; supervise internships, capstones and senior projects.</span></li><li><span>On campus 5 days a week (adjunct full-time: 3 full days, including Monday and Thursday).</span></li><li><span>At least <b>one refereed output every two years</b>.</span></li><li><span>Teach at any campus when asked; non-Halat faculty come to Halat up to 5 times a semester.</span></li><li><span><b>6 months' notice</b> to end a contract, with last day after grade submission.</span></li><li><span>New faculty: two-day orientation and, on request, one course release (soft start).</span></li></ul></section>
+</div>
+<div class="grid g3">
+<section class="card" id="office-hours" data-title="Office hours &amp; classes"><div class="card-h"><h3>Office hours &amp; classes</h3><div><span class="chip hb">Faculty Manual 2023–24</span></div></div><ul class="clean"><li><span>At least <b>3 hours a week</b>, between 8:00 and 17:00.</span></li><li><span>Post them on the office door and on Moodle.</span></li><li><span>Missed classes: inform the chair and Dean; always make them up.</span></li><li><span>Syllabus to students in week 1; it is a contract.</span></li></ul></section>
+<section class="card" id="attendance" data-title="Student attendance (faculty view)"><div class="card-h"><h3>Student attendance (faculty view)</h3><div><span class="chip hb">Faculty Manual 2023–24</span></div></div><ul class="clean"><li><span>Above 20% absence (6 sessions of 90 minutes in a 3-credit course) the instructor may withdraw the student; no refund.</span></li><li><span>AW given by the chair on the instructor's request with Dean approval.</span></li><li><span>Absence alone is not a reason to fail a student.</span></li><li><span>Late work accepted only if agreed in advance.</span></li></ul></section>
+<section class="card" id="books" data-title="Book orders &amp; course file"><div class="card-h"><h3>Book orders &amp; course file</h3><div><span class="chip hb">Faculty Manual 2023–24</span></div></div><div class="scale"><div class="sum-line"><span>Fall term</span><span class="mono">by May</span></div><div class="sum-line"><span>Spring term</span><span class="mono">by Nov.</span></div><div class="sum-line"><span>Summer term</span><span class="mono">by March</span></div></div>
+<p class="small muted">Course file: outline as taught, textbook, notes, assignments with solutions, grade list with mean and SD, and final exam papers scoring highest, lowest and median.</p></section>
+</div>
+<div class="grid g2">
+<section class="card" id="advising" data-title="Advisor checklist"><div class="card-h"><h3>Advisor checklist</h3><div><span class="chip hb">Faculty Manual 2023–24</span></div></div><ul class="clean check"><li><span>Course selection each semester</span></li><li><span>Schedule changes before and during drop &amp; add</span></li><li><span>Answer questions; refer to aid, counseling, study-skills services</span></li><li><span>Monitor performance; follow up students absent over a week</span></li><li><span>Check graduation requirements</span></li><li><span>Major/minor choice</span></li></ul></section>
+<section class="card" id="coordinator" data-title="Academic coordinator responsibilities"><div class="card-h"><h3>Academic coordinator responsibilities</h3><div><span class="chip hb">Faculty Manual 2023–24</span></div></div><ul class="clean"><li><span>Advising for the whole program; retention is shared with the Dean.</span></li><li><span>Two-semester tentative course list, updated before each registration; no more than ~10% deviation from the catalogue.</span></li><li><span>Assign teaching loads with the Dean.</span></li><li><span>Internships, guest speakers, community workshops.</span></li><li><span>End-of-semester report to the Dean. Teaching limited to 4 courses.</span></li></ul></section>
+</div></div><div class="view" id="view-governance" data-name="Governance">
+<div class="vhead"><span class="eyebrow">Faculty · Manual</span><h2>Governance and who decides</h2><p>The Dean reports to the Provost, is appointed by the BOT for a renewable 3-year term, and sits on the Board of Deans and the University Council.</p></div>
+<section class="card" id="committees" data-title="Standing committees"><div class="card-h"><h3>Standing committees</h3><div><span class="chip hb">Faculty Manual 2023–24</span></div></div><div style="display:flex;flex-direction:column;gap:8px"><details class="acc" open=""><summary>University Council</summary><div class="acc-b small"><p><b>Members:</b> President (chair), VP Academic Affairs, Deans, Director of Student Affairs</p><p class="muted">Monthly. Appointments, working hours, programs, budget review, bylaws, discipline of staff. Quorum two-thirds.</p></div></details><details class="acc" open=""><summary>Board of Deans</summary><div class="acc-b small"><p><b>Members:</b> Provost, Deans, campus directors, English prep director, Registrar, Systems Manager</p><p class="muted">Principal academic authority: programs, course offerings, grade disputes, degree candidates, academic calendar, admission and aid policies.</p></div></details><details class="acc"><summary>University Admissions Committee</summary><div class="acc-b small"><p><b>Members:</b> Provost (chair), Admissions Director, one member per Faculty, one student</p><p class="muted">Admission policies, hardship criteria, interpreting regulations.</p></div></details><details class="acc"><summary>University Disciplinary Committee</summary><div class="acc-b small"><p><b>Members:</b> One elected rep per Faculty, Deans (rotating chair), Student Affairs Coordinator, one student</p><p class="muted">Student violations and appeals.</p></div></details><details class="acc"><summary>Academic Development Committee</summary><div class="acc-b small"><p><b>Members:</b> Provost, one elected member per Faculty (2 years)</p><p class="muted">New programs, evaluation criteria, faculty loads.</p></div></details><details class="acc"><summary>University Research Committee</summary><div class="acc-b small"><p><b>Members:</b> Dean of Research (chair), one elected member per Faculty</p><p class="muted">Research policy, grants, ethics, IP, bi-annual research report.</p></div></details><details class="acc"><summary>Student Affairs &amp; Financial Aid Committee</summary><div class="acc-b small"><p><b>Members:</b> Dean/Director of Student Affairs (chair), one rep per Faculty, one student</p><p class="muted">Student life policy, scholarship allocation and petitions.</p></div></details><details class="acc"><summary>University Library Committee</summary><div class="acc-b small"><p><b>Members:</b> Provost, elected faculty, Librarian, one student</p><p class="muted">Currently not active.</p></div></details></div></section>
+<div class="grid g2">
+<section class="card" id="dean-duties" data-title="Dean: duties at a glance"><div class="card-h"><h3>Dean: duties at a glance</h3><div><span class="chip hb">Faculty Manual 2023–24</span></div></div><ul class="clean"><li><span>Executes university policy and faculty enactments; strategic positioning and resources.</span></li><li><span>Develops programs, curricula, personnel, students and facilities.</span></li><li><span>Faculty budget proposal and annual report to Provost and President.</span></li><li><span>Appoints committees and, after consultation, department chairs.</span></li><li><span>Chairs Faculty meetings: at least 3 per regular term, agenda emailed 4 working days ahead.</span></li><li><span>Fund-raising with the Office of Fundraising.</span></li></ul></section>
+<section class="card" id="chair-duties" data-title="Chairperson: duties at a glance"><div class="card-h"><h3>Chairperson: duties at a glance</h3><div><span class="chip hb">Faculty Manual 2023–24</span></div></div><ul class="clean"><li><span>Administers the unit; teaching schedule with the Registrar.</span></li><li><span>Appoints student advisors.</span></li><li><span>Department budget and catalogue descriptions.</span></li><li><span>Personnel recommendations to the Dean.</span></li><li><span><b>Bi-weekly report</b> to the Dean.</span></li><li><span>Annual written reviews of all academic and non-academic staff, discussed face to face.</span></li><li><span>Department meets at least monthly; minutes to the Dean.</span></li></ul></section>
+</div>
+<section class="card" id="decides" data-title="Who approves what"><div class="card-h"><h3>Who approves what</h3><div><span class="chip hb">Faculty Manual 2023–24</span></div></div><div class="tbl-wrap"><table><thead><tr><th>Decision</th><th>Recommends</th><th>Approves</th></tr></thead><tbody>
+<tr><td>Assistant / associate professor appointment</td><td class="small">Chairperson</td><td><b>Dean</b></td></tr><tr><td>Professor appointment</td><td class="small">President (after Dean &amp; Provost)</td><td><b>Board of Trustees</b></td></tr><tr><td>Visiting appointment</td><td class="small">Department, chair, Dean</td><td><b>Provost</b></td></tr><tr><td>Part-time appointment (1 semester)</td><td class="small">Department</td><td><b>Dean (after Provost)</b></td></tr><tr><td>Reappointment, same rank</td><td class="small">Department, Dean</td><td><b>Provost</b></td></tr><tr><td>Change of status on reappointment</td><td class="small">Provost</td><td><b>President</b></td></tr><tr><td>Department chair</td><td class="small">Full-time faculty, Provost</td><td><b>Dean</b></td></tr><tr><td>Paid research leave</td><td class="small">Chair, Dean, BOD</td><td><b>President</b></td></tr><tr><td>Leave without pay</td><td class="small">Dean</td><td><b>Provost &amp; President</b></td></tr><tr><td>Outside professional work</td><td class="small">Department chair</td><td><b>Dean (written)</b></td></tr><tr><td>External research grant application</td><td class="small">—</td><td><b>Office of the Provost</b></td></tr></tbody></table></div></section></div><div class="view" id="view-differences" data-name="Policy differences">
+<div class="vhead"><span class="eyebrow">Check before applying a rule</span><h2>Where the two documents disagree</h2><p>The Faculty Manual is from 2023–2024 and the Catalogue from 2025–2026. Where they conflict, the manual itself says university policy takes precedence, so confirm with the Registrar or Provost before acting.</p></div>
+<section class="card" id="diff-0" data-title="Attendance limit"><div class="card-h"><h3>Attendance limit</h3><span class="chip warn">Inconsistent</span></div>
+<div class="diff"><div><span class="eyebrow">Catalogue 2025–26</span><span class="small">Missing one fifth of sessions: student is asked to drop; otherwise F/FC.</span></div><div><span class="eyebrow">Faculty Manual 2023–24</span><span class="small">Over 20% (6 × 90-min sessions): instructor may withdraw the student; AW given at the 6th absence.</span></div></div></section><section class="card" id="diff-1" data-title="Dean's warnings"><div class="card-h"><h3>Dean's warnings</h3><span class="chip warn">Inconsistent</span></div>
+<div class="diff"><div><span class="eyebrow">Catalogue 2025–26</span><span class="small">Two dean's warnings in the same academic year: dropped. Code of conduct: only two allowed across the whole pathway.</span></div><div><span class="eyebrow">Faculty Manual 2023–24</span><span class="small">Two in the same term, or three in total: dropped from the Faculty.</span></div></div></section><section class="card" id="diff-2" data-title="Meaning of &quot;AW&quot;"><div class="card-h"><h3>Meaning of "AW"</h3><span class="chip warn">Inconsistent</span></div>
+<div class="diff"><div><span class="eyebrow">Catalogue 2025–26</span><span class="small">Administrative Withdraw: whole semester, special circumstances.</span></div><div><span class="eyebrow">Faculty Manual 2023–24</span><span class="small">Used for both Absence Withdrawal (attendance) and Academic Withdrawal (whole semester).</span></div></div></section><section class="card" id="diff-3" data-title="Change of grade deadline"><div class="card-h"><h3>Change of grade deadline</h3><span class="chip warn">Inconsistent</span></div>
+<div class="diff"><div><span class="eyebrow">Catalogue 2025–26</span><span class="small">Instructor corrections within 2 weeks of reporting; form must reach Registrar within 8 weeks of the following semester.</span></div><div><span class="eyebrow">Faculty Manual 2023–24</span><span class="small">Petitions within 2 weeks after the exam; no change after that.</span></div></div></section><section class="card" id="diff-4" data-title="Cheating report route"><div class="card-h"><h3>Cheating report route</h3><span class="chip warn">Inconsistent</span></div>
+<div class="diff"><div><span class="eyebrow">Catalogue 2025–26</span><span class="small">Head proctor report goes to the course instructor, copy to the dean.</span></div><div><span class="eyebrow">Faculty Manual 2023–24</span><span class="small">Report goes to the chairperson and then the Disciplinary Committee.</span></div></div></section><section class="card" id="diff-5" data-title="Probation table"><div class="card-h"><h3>Probation table</h3><span class="chip warn">Inconsistent</span></div>
+<div class="diff"><div><span class="eyebrow">Catalogue 2025–26</span><span class="small">Last row reads "Probation II, cumulative &gt; 2.0, semester &lt; 2.0 → suspend", which conflicts with the row above (cumulative &gt; 2.0 → good standing). Likely a typo for "&lt; 2.0".</span></div><div><span class="eyebrow">Faculty Manual 2023–24</span><span class="small">After reactivation, students on probation stay one term, then strict probation, then dropped.</span></div></div></section><section class="card" id="diff-6" data-title="Faculty name"><div class="card-h"><h3>Faculty name</h3><span class="chip warn">Inconsistent</span></div>
+<div class="diff"><div><span class="eyebrow">Catalogue 2025–26</span><span class="small">Faculty of Applied Sciences &amp; Technology (FAST).</span></div><div><span class="eyebrow">Faculty Manual 2023–24</span><span class="small">Faculty of Applied Sciences (FAS); BBA list includes Economics, missing from the catalogue.</span></div></div></section></div></main>
+</div>
+
+<script>
+/* ---------- icons ---------- */
+const I = {
+  home:'<path d="M3 11 12 4l9 7v9H5v-9"/><path d="M10 20v-6h4v6"/>',
+  door:'<path d="M5 21V4h11v17"/><path d="M3 21h18"/><circle cx="13" cy="12" r=".8" fill="currentColor"/>',
+  list:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h1M4 12h1M4 18h1"/>',
+  cap:'<path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/>',
+  coin:'<circle cx="12" cy="12" r="8"/><path d="M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.5 0-2.5.8-2.5 2s1 1.6 2.5 2 2.5.8 2.5 2-1 2-2.5 2c-1 0-2-.5-2.5-1.5M12 6.5V8M12 16v1.5"/>',
+  route:'<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/>',
+  scale:'<path d="M12 3v18M5 21h14"/><path d="m5 7 7-2 7 2"/><path d="m2 14 3-7 3 7a3 3 0 0 1-6 0zM16 14l3-7 3 7a3 3 0 0 1-6 0z"/>',
+  brief:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 13h18"/>',
+  alert:'<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/>',
+  arrow:'<path d="M4 12h15M14 6l6 6-6 6"/>',
+  doc:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+  clock:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
+  users:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14c3 0 5 2 5 5"/>',
+  heart:'<path d="M12 20s-8-5-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z"/>',
+  x:'<path d="M6 6l12 12M18 6 6 18"/>'
+};
+const ico=(n,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
+const CAT='<span class="chip cat">Catalogue 2025–26</span>', HB='<span class="chip hb">Faculty Manual 2023–24</span>';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- views ---------- */
+const VIEWS=[
+  {id:'overview',name:'Overview',icon:'home',grp:'Start'},
+  {id:'admission',name:'Admission',icon:'door',grp:'Students · Catalogue'},
+  {id:'registration',name:'Registration',icon:'list',grp:'Students · Catalogue'},
+  {id:'academics',name:'Grades & standing',icon:'cap',grp:'Students · Catalogue'},
+  {id:'fees',name:'Fees & financial aid',icon:'coin',grp:'Students · Catalogue'},
+  {id:'services',name:'Services & procedures',icon:'route',grp:'Students · Catalogue'},
+  {id:'conduct',name:'Code of conduct',icon:'scale',grp:'Students · Catalogue'},
+  {id:'faculty',name:'Faculty career',icon:'brief',grp:'Faculty · Manual'},
+  {id:'teaching',name:'Teaching & exams',icon:'clock',grp:'Faculty · Manual'},
+  {id:'governance',name:'Governance',icon:'users',grp:'Faculty · Manual'},
+  {id:'differences',name:'Policy differences',icon:'alert',grp:'Check'}
+];
+
+/* Timeline renderer */
+const TL={};
+function timeline(id,steps,opts={}){
+  TL[id]={steps,i:0};
+  const nodes=steps.map((s,k)=>`<button class="tl-node${s.opt?' opt':''}" role="tab" aria-selected="${k===0}" data-tl="${id}" data-k="${k}">
+    <span class="dot">${k+1}</span><span class="txt"><span class="lbl">${esc(s.t)}</span>${s.when?`<span class="when">${esc(s.when)}</span>`:''}</span></button>`).join('');
+  return `<div class="tl" id="tl-${id}"><div class="tl-track" role="tablist" aria-label="${esc(opts.label||'Steps')}">${nodes}</div>
+    <div class="tl-detail" aria-live="polite" id="tld-${id}"></div>
+    <div class="tl-nav"><button class="btn" data-tlnav="${id}" data-d="-1">Previous</button><button class="btn primary" data-tlnav="${id}" data-d="1">Next step</button></div>
+    <div hidden class="tl-all">${steps.map(s=>esc(s.t+' '+(s.d||'')+' '+(s.pts||[]).join(' '))).join(' ')}</div></div>`;
+}
+function tlShow(id,k){
+  const T=TL[id]; if(!T) return; k=Math.max(0,Math.min(T.steps.length-1,k)); T.i=k; const s=T.steps[k];
+  document.querySelectorAll(`[data-tl="${id}"]`).forEach((n,j)=>{n.setAttribute('aria-selected',j===k);n.classList.toggle('done',j<k)});
+  document.getElementById('tld-'+id).innerHTML=`<div class="meta"><span class="eyebrow">Step ${k+1} of ${T.steps.length}</span>${s.who?`<span class="chip">${esc(s.who)}</span>`:''}${s.opt?'<span class="chip warn">If applicable</span>':''}</div>
+    <h4>${esc(s.t)}</h4>${s.d?`<p class="muted">${s.d}</p>`:''}${s.pts?`<ul class="clean small">${s.pts.map(p=>`<li><span>${p}</span></li>`).join('')}</ul>`:''}`;
+  const nav=document.querySelectorAll(`[data-tlnav="${id}"]`); nav[0].disabled=k===0; nav[1].disabled=k===T.steps.length-1;
+}
+
+const card=(id,title,src,body,extra='')=>`<section class="card" id="${id}" data-title="${esc(title)}"><div class="card-h"><h3>${title}</h3><div>${src}${extra}</div></div>${body}</section>`;
+const ul=(a,cls='clean')=>`<ul class="${cls}">${a.map(x=>`<li><span>${x}</span></li>`).join('')}</ul>`;
+
+/* ===== OVERVIEW ===== */
+const V={};
+V.overview=`
+<div class="vhead"><span class="eyebrow">Start here</span><h2>Everything in the two handbooks, by what you need to do</h2>
+<p>Built from the AUT Catalogue 2025–2026 (students, admission, fees, rules) and the AUT Faculty Manual 2023–2024 (faculty duties, careers, exams). The academic calendar is left out on purpose.</p></div>
+
+<div class="journey">
+  <span class="eyebrow">The student journey · click a stage</span>
+  <div class="jtrack">
+    ${[['Apply','9-step admission','admission'],['Place','English & Math tests','placement'],['Register','5-step registration','registration'],['Pay','Fees & aid','fees'],['Study','GPA & standing','academics'],['Graduate','2.25 cum · 2.50 major','graduation'],['Collect diploma','Clearance route','diploma']]
+      .map((s,k)=>`<a class="jstep" href="#${s[2]}"><span class="jdot">${k+1}</span><span><b>${s[0]}</b><br><span>${s[1]}</span></span></a>`).join('')}
+  </div>
+</div>
+
+<div class="grid g4">
+  <div class="card kpi"><span class="eyebrow">Faculties</span><span class="v">3</span><span class="l">Arts & Humanities · Business · Applied Sciences & Technology</span></div>
+  <div class="card kpi"><span class="eyebrow">Undergraduate credit</span><span class="v">$220</span><span class="l">Graduate credit $315 · registration $400/semester</span></div>
+  <div class="card kpi"><span class="eyebrow">Graduation GPA</span><span class="v">2.25<small> /4.0</small></span><span class="l">Plus 2.50 in major courses (undergraduate)</span></div>
+  <div class="card kpi"><span class="eyebrow">Faculty teaching load</span><span class="v">12–15<small> cr</small></span><span class="l">Per semester · coordinators max 4 courses</span></div>
+</div>
+
+<section class="card" id="ov-tasks" data-title="I want to…"><div class="card-h"><h3>I want to…</h3></div>
+<div class="grid g3">
+${[['door','Apply to AUT','Steps, documents, deadlines','admission'],['list','Register for courses','Clearance, advising, payment','registration'],['cap','Calculate my GPA','See where I stand','gpa-calc'],
+['coin','Estimate a semester bill','Tuition, fees, discounts','estimator'],['route','Drop or withdraw','W, AW, refund rules','withdraw'],['heart','Report a sick absence','Physician approval route','illness'],
+['scale','Appeal a disciplinary decision','Grounds and route','appeal'],['brief','Request a research leave','Eligibility and 6-month plan','leave'],['clock','Run an exam','From questions to grades','exam-flow']]
+.map(t=>`<a class="task" href="#${t[3]}"><span class="ic">${ico(t[0])}</span><span><b>${t[1]}</b><small>${t[2]}</small></span></a>`).join('')}
+</div></section>
+
+<div class="grid g2">
+${card('ov-programs','Programs offered',CAT,`<div class="tbl-wrap"><table><thead><tr><th>Faculty</th><th>Degree</th><th class="num">Programs</th><th class="num">Credits</th></tr></thead><tbody>
+<tr><td>Arts & Humanities</td><td>BA</td><td class="num">8</td><td class="num">96–110</td></tr>
+<tr><td>Business Administration</td><td>BBA</td><td class="num">7</td><td class="num">99</td></tr>
+<tr><td>Business Administration</td><td>MBA</td><td class="num">6 tracks</td><td class="num">39</td></tr>
+<tr><td>Applied Sciences & Technology</td><td>BS</td><td class="num">5</td><td class="num">99–110</td></tr>
+<tr><td>Applied Sciences & Technology</td><td>MS</td><td class="num">2</td><td class="num">39</td></tr></tbody></table></div>
+<details class="acc"><summary>See every program</summary><div class="acc-b small">
+<p><b>BA:</b> Graphic Design 102 · Graphic Design (Web Design) · Interior Design 105 · English Language & Literature 96 · Translation 102 · Audio Visual Arts 110 · Journalism 101 · Public Relations 101</p>
+<p><b>BBA (99 each):</b> Accounting · Finance · Hospitality Management · Management · MIS · Marketing & Advertising · Transport Management & Logistics</p>
+<p><b>MBA (39):</b> Accounting · Finance · Hospitality · Management · MIS · Marketing</p>
+<p><b>BS:</b> Computer Science 99 · Computer & Communication Sciences 110 · Information Technology 99 · Nutrition & Dietetics 99 · Water Resources & Geo-Environmental Sciences 99</p>
+<p><b>MS (39):</b> Computer Science · Information Technology</p></div></details>`)}
+${card('ov-system','How the academic system works',CAT,ul(['North American credit system, English is the language of instruction.','Two 15-week semesters plus a 6-week summer session.','General Education Requirements: <b>26 credits</b> in every bachelor degree (Language & Communication 12 · Business, Ethics & Humanities 7 · Arts & Social Sciences 3 · Science & Technology 3 · Physical Education 1).','Bachelor completed in 6 to 12 semesters from sophomore; Freshman year adds 30 credits in 2 to 4 semesters.','Average class size 20 to 25 students.','Campuses: Halat (main, Byblos highway), North (Ras Maska), Akkar.']))}
+</div>`;
+
+/* ===== ADMISSION ===== */
+const ADM=[
+ {t:'Check requirements',who:'Applicant',d:'Review admission criteria, submission deadlines and placement test policies, and prepare the documents for your pathway (see the checklist below).',pts:['Incomplete applications are not processed.','Documents become AUT property and are archived at the Registrar.','University transcripts must be stamped and sealed.']},
+ {t:'Placement exams',who:'Applicant',opt:1,d:'Depends on the faculty you apply to.',pts:['Arts & Humanities: English; French for Translation.','Business: English and Mathematics (BT3 holders: English only).','Applied Sciences: English; Mathematics for CS and IT (BT3 and SE exempt).']},
+ {t:'Choose major & apply',who:'Applicant',d:'Select a major and apply online at aut.edu/apply or on paper at the Admissions Office.'},
+ {t:'Admissions call',who:'Admissions Office',d:'The office reviews the file and phones you to confirm:',pts:['Personal information and chosen major','Date of any entrance or placement exam','Missing documents or extra information needed']},
+ {t:'Student ID created',who:'Admissions Office',d:'A unique ID is generated in the Student Information System for the specific semester. It identifies you for registration, exams and all university activity.'},
+ {t:'Welcome email',who:'Admissions Office',d:'You receive your ID, major confirmation, exam date/time/topics if any, and the requirements attachment with next steps.'},
+ {t:'Test results & English prep',who:'Admissions + English Dept.',opt:1,when:'48 working h',d:'Results arrive by SMS within 48 working hours.',pts:['Free 4-week English preparation program in August for students placed in Intensive I and II.','The placement test can be taken up to 3 times.']},
+ {t:'Registration & acceptance letter',who:'Applicant · Business Office',d:'File verified, registration and technology fees paid, official acceptance letter issued by the Dean of Admission.',pts:['Letter includes ID, major, English level, prerequisites, university email + password, Moodle QR code and assigned advisor.','Fees refunded if you fail the official Baccalaureate or BT3 exam.']},
+ {t:'Orientation',who:'Student Success + Recruitment',d:'Pre-enrolment sessions explain majors, credits, registration and drop/add. A second orientation for all new students opens each semester.'}
+];
+const PATHS={
+ soph:{n:'Sophomore (Lebanese Bac II)',crit:['Lebanese Baccalaureate Part II or MEHE-recognised equivalent.','Humanities/Social Science/Economics holders entering science majors may need extra science and math courses or placement tests.'],docs:['Completed application','Certified copy of secondary certificate','Official grades for the last three secondary classes','One passport photo','ID, civil extract or valid passport','Family civil extract','Non-refundable application fee ($50)','NSSF certificate if available']},
+ fresh:{n:'Freshman',crit:['High-school diploma studied abroad or by MEHE permission in Lebanon.','Baccalaureate exemption from MEHE and SAT scores.','To get equivalency: complete 30 credits and SAT ≥ 870 (Arts) or ≥ 950 (Science).'],docs:['Completed application','Arabic exemption and MEHE authorisation for a foreign program','High-school grades','Proof of completing grade 12','Official high-school diploma','SAT score report','One passport photo','ID, civil extract or passport','Family civil extract','Application fee','NSSF certificate if available']},
+ transfer:{n:'Transfer',crit:['From a technical school (TS) or recognised university, and met AUT admission requirements before the original admission.','Credits granted for grade C or better, if no more than 7 years since the last semester.','Up to 45% of the AUT degree can be transferred.'],docs:['Completed application','Official transcripts + catalogue or certified course descriptions','Official Lebanese certificate endorsed by MEHE','One passport photo','ID, civil extract or passport','Family civil extract','Application fee','NSSF certificate if available']},
+ tech:{n:'Technical (BT3 / TS)',crit:['Admits to the major that matches the technical field (MEHE yearly list).','BT3: 6 to 12 credits of remedial courses on top of the degree.','TS: minimum average 12/20, transfer up to 42 credits, and at least 50% of the degree must be completed at AUT.'],docs:['As for transfer applicants','TS: official Lebanese certificate reviewed first, then the school curriculum','Supplementary courses set by MEHE']},
+ intl:{n:'GCE / IGCSE / IB',crit:['School recognised by MEHE or the host country.','Twelve years of schooling completed.','Six subjects: two A-levels (or four AS) and four O-levels, including English and Mathematics.'],docs:['As for sophomore applicants','International students: entry visa and a passport valid at least 13 months']},
+ grad:{n:'Graduate (MBA / MS)',crit:['Accredited bachelor degree, GPA ≥ 2.7/4.0 (below 2.7: conditional admission by the dean).','Non-English instruction background: TOEFL 550 or equivalent may be required.','Conditional students take specified courses and must earn B or better.'],docs:['Completed application','Degree with MEHE equivalence','Official transcript','Two recommendation letters','Updated CV','One passport photo','ID, civil extract or passport','Family civil extract','Application fee','NSSF certificate if available']}
+};
+V.admission=`
+<div class="vhead"><span class="eyebrow">Students · Catalogue</span><h2>Admission</h2><p>Nine steps from first enquiry to orientation. Select a step to see who acts and what happens.</p></div>
+${card('adm-steps','Undergraduate admission timeline',CAT,timeline('adm',ADM,{label:'Admission steps'}))}
+${card('adm-deadlines','When to apply',CAT,`
+<div class="ruler" role="img" aria-label="Application deadlines across the year: early admission mid-May, summer 15 June, fall end of July, spring end of December">
+  <div class="base"></div>
+  <div class="seg-b" style="left:0;width:37%;background:var(--good);opacity:.55"></div>
+  ${[['Mid-May','Early admission',37],['15 Jun','Summer',45.5],['31 Jul','Fall',58],['31 Dec','Spring',99]].map(m=>`<span class="mk" style="left:${m[2]}%">${m[0]}</span><span class="lb" style="left:${Math.min(m[2],93)}%">${m[1]}</span>`).join('')}
+</div>
+<div class="grid g2 small">
+<div>${ul(['<b>Early admission:</b> apply before mid-May of the year before entry. Secures a seat in your major early, with final acceptance once other requirements are met. <b>No application fee.</b>'])}</div>
+<div>${ul(['<b>Validity:</b> admission holds for the whole academic year applied for.','Deferring to next semester? Inform AUT one month before it starts, or the admission is lost.'])}</div></div>`)}
+${card('adm-paths','Criteria and documents by pathway',CAT,`<div class="seg" id="pathSeg">${Object.entries(PATHS).map(([k,p],i)=>`<button aria-pressed="${i===0}" data-path="${k}">${p.n}</button>`).join('')}</div>
+<div class="grid g2" id="pathBody"></div><div hidden>${Object.values(PATHS).map(p=>p.n+' '+p.crit.join(' ')+' '+p.docs.join(' ')).join(' ')}</div>`)}
+<div class="grid g2">
+${card('placement','English placement (EFSET) levels',CAT,`<div class="scale">${[['A1','21–30',30],['A2','31–40',40],['B1','41–50',50],['B2','51–60',60],['ENG 200','>60',100]].map(r=>`<div class="scale-row"><span class="mono">${r[0]}</span><div class="bar"><i style="width:${r[2]}%"></i></div><span class="mono small">${r[1]}</span></div>`).join('')}</div>
+<p class="small muted">Exemption from Intensive English with: TOEFL iBT 72 · SAT English 550 · IELTS 6.0 (5.5 per band). Transfer students with English grades below 70 may be asked to sit the test.</p>`)}
+${card('math-place','Math placement outcomes',CAT,`<div class="tbl-wrap"><table><thead><tr><th>Test</th><th>Possible placement</th></tr></thead><tbody>
+<tr><td>Math for Business</td><td>MAT010 College Algebra → MAT221 Calculus for Business</td></tr>
+<tr><td>Math for Science</td><td>MAT010 College Algebra → MAT011 Calculus I → MAT012 Calculus II → MAT203 Calculus III</td></tr></tbody></table></div>
+<p class="small muted">Scholarship categories open to admitted students: financial aid, merit (returning), sibling and sport. A committee decides at the start of each year.</p>`)}
+</div>`;
+
+/* ===== REGISTRATION ===== */
+const REG=[
+ {t:'Letter of acceptance',who:'Admissions Office',d:'New and transfer students collect it. Returning students skip this step.'},
+ {t:'Clearance',who:'Business Office',d:'Pay registration fees (bank slip or, as advised, at the Business Office). The "Finance Hold" is lifted and a clearance issued.'},
+ {t:'Advising',who:'Faculty advisor',d:'Bring the clearance (new students: admission letter and ID). Discuss your proposed schedule and plan future courses.'},
+ {t:'Registration',who:'Registrar Office',d:'Finalise the registration at the Registrar.'},
+ {t:'Payment of fees',who:'Business Office',d:'With the advisor-signed schedule card, finalise payment on the date in the registration guide. Registration is complete only after this step.'}
+];
+V.registration=`
+<div class="vhead"><span class="eyebrow">Students · Catalogue</span><h2>Registration</h2><p>No registration in absentia or by proxy. Returning students can pre-register online and must pay before the first payment deadline.</p></div>
+${card('reg-steps','Registration route',CAT,timeline('reg',REG,{label:'Registration steps'}))}
+<div class="grid g2">
+${card('reg-load','Credit loads',CAT,`<div class="scale">${[['Part-time','< 12',12/18*100,'var(--ink-3)'],['Full-time min','12',12/18*100],['Average','15',15/18*100],['Maximum','18',100],['Probation max','13',13/18*100,'var(--warn)'],['Summer max','9',50],['Graduate FT','9',50]].map(r=>`<div class="scale-row" style="grid-template-columns:110px minmax(0,1fr) 44px"><span class="small">${r[0]}</span><div class="bar"><i style="width:${r[2]}%;${r[3]?'background:'+r[3]:''}"></i></div><span class="mono small">${r[1]}</span></div>`).join('')}</div>
+<p class="small muted">More than 15 credits needs advisor approval. An enrolment certificate needs at least 12 credits in Fall or Spring. Part-time status is limited to AUT staff and students needing fewer than 12 credits to graduate.</p>`)}
+${card('reg-class','Class standing by credits completed',CAT,`<div class="ruler" role="img" aria-label="Freshman 1 to 30, Sophomore 31 to 60, Junior 61 to 90, Senior 91 and above">
+<div class="base"></div>${[['Freshman',0,25,'var(--info-soft)'],['Sophomore',25,25,'var(--navy)'],['Junior',50,25,'var(--accent)'],['Senior',75,25,'var(--good)']].map(s=>`<div class="seg-b" style="left:${s[1]}%;width:${s[2]}%;background:${s[3]};opacity:.8"></div><span class="lb" style="left:${s[1]+12.5}%">${s[0]}</span>`).join('')}
+${[['0',0],['30',25],['60',50],['90',75],['120',100]].map(m=>`<span class="mk" style="left:${m[1]}%">${m[0]}</span>`).join('')}</div>
+${ul(['Freshman class requires official admission to the Freshman Program.','Tutorial courses (Dean approval): legitimate reason, 60+ AUT credits, and graduating that semester.','Late registration is possible during the late period, with an extra fee.'])}`)}
+</div>
+${card('reg-records','Records, transcripts and personal data',CAT,`<div class="grid g3 small">
+<div>${ul(['<b>Official transcript:</b> written request, $20, ready in 72 hours, no outstanding dues.','<b>Unofficial transcript:</b> anytime via Academic History on the portal.'])}</div>
+<div>${ul(['<b>Records</b> are released only with your written consent, except to AUT staff with a need, emergencies or court orders.','<b>Certificates/attestations</b> ($10) at the Registrar.'])}</div>
+<div>${ul(['<b>Name</b> follows ID or passport; changes need original legal documents.','<b>Address/phone</b> updates go to the Registrar.','<b>ID card</b> must be carried on campus.'])}</div></div>`)}`;
+
+/* ===== ACADEMICS ===== */
+const GR=[['A',4,'Excellent','90–100'],['B+',3.5,'Very good','85–89'],['B',3,'Good','80–84'],['C+',2.5,'Satisfactory','75–79'],['C',2,'Average','70–74'],['D+',1.5,'Weak','65–69'],['D',1,'Poor','60–64'],['FC',0,'Fail','< 60']];
+V.academics=`
+<div class="vhead"><span class="eyebrow">Students · Catalogue</span><h2>Grades, standing and graduation</h2><p>Passing grade is D for undergraduate courses and C for graduate courses.</p></div>
+<div class="grid g2">
+${card('grade-scale','Grading scale',CAT+' '+HB,`<div class="scale">${GR.map(g=>`<div class="scale-row" style="grid-template-columns:40px minmax(0,1fr) 150px"><span class="mono"><b>${g[0]}</b> </span><div class="bar"><i style="width:${Math.max(g[1]/4*100,1.5)}%;background:${g[1]>=2?'var(--navy)':g[1]>=1?'var(--warn)':'var(--bad)'}"></i></div><span class="small"><span class="mono">${g[1].toFixed(2)} · ${g[3]}</span><br><span class="muted">${g[2]}</span></span></div>`).join('')}</div>
+<p class="small muted">Not counted in GPA: AU audit · AW administrative withdraw · F · GR granted · I incomplete · IP in progress · P pass · TR transfer · W withdraw.</p>`)}
+<section class="card" id="gpa-calc" data-title="GPA calculator"><div class="card-h"><h3>GPA calculator</h3><span class="chip">Example courses · replace with yours</span></div>
+<div id="calcRows" style="display:flex;flex-direction:column;gap:8px"></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="addRow">Add course</button><button class="btn" id="clrRows">Clear</button></div>
+<div class="result"><div><span class="eyebrow">GPA</span><div class="big" id="gpaOut">–</div></div><div style="flex:1 1 240px;display:flex;flex-direction:column;gap:6px"><span id="gpaMsg" class="small"></span><div class="gauge"><i id="gpaPin" style="left:0"></i></div><div class="gauge-l"><span>0</span><span>2.0 probation line</span><span>2.25 grad</span><span>3.5 honors</span><span>4.0</span></div></div></div>
+<p class="small muted">GPA = Σ(credits × grade points) ÷ credits attempted. Repeated courses: only the highest grade counts.</p></section>
+</div>
+${card('probation','Academic standing: how probation moves',CAT,`
+<div class="flow">
+ <div class="state s-good"><b>Good standing</b><span class="small muted">Cumulative GPA ≥ 2.0</span></div>
+ <div class="arrow">${ico('arrow',22)}<span>cum &lt; 2.0</span></div>
+ <div class="state s-warn"><b>Probation I</b><span class="small muted">Max 13 credits. Stays here if semester GPA ≥ 2.0</span></div>
+ <div class="arrow">${ico('arrow',22)}<span>cum &lt; 2.0 and semester &lt; 2.0</span></div>
+ <div class="state s-warn"><b>Probation II</b><span class="small muted">Max 13 credits. Stays here if semester GPA ≥ 2.0</span></div>
+ <div class="arrow">${ico('arrow',22)}<span>semester &lt; 2.0 again</span></div>
+ <div class="state s-bad"><b>Suspended</b><span class="small muted">One semester</span></div>
+</div>
+<div class="grid g3 small">
+<div>${ul(['<b>Back to good standing</b> from either probation once cumulative GPA ≥ 2.0 with no failed course.'])}</div>
+<div>${ul(['<b>Readmission after suspension:</b> after one academic year, full-time study elsewhere with GPA ≥ 2.0, an interview, and re-entry on probation.'])}</div>
+<div>${ul(['<b>Not cleared</b> by the end of the first readmitted semester leads to dismissal from the faculty.'])}</div></div>`)}
+<div class="grid g2">
+${card('graduation','Graduation requirements',CAT,`<div class="grid g2 small">
+<div><span class="eyebrow">Undergraduate</span>${ul(['All required credits and all major courses passed.','Cumulative GPA ≥ <b>2.25</b> and major GPA ≥ <b>2.50</b>.','Apply with the Graduation Form during the last semester (Arabic and English name for the diploma).','Graduation fee $300.'],'clean check')}</div>
+<div><span class="eyebrow">Graduate</span>${ul(['39 credits, thesis or non-thesis.','GPA ≥ <b>3.0</b>; no more than 2 grades below B.','Repeating a below-B course needs Board of Deans permission.','No registration for a semester without a leave = withdrawn.'],'clean check')}</div></div>`)}
+${card('honors','Honors',CAT,`<div class="ruler" role="img" aria-label="Cum laude 3.50 to 3.65, Magna 3.65 to 3.80, Summa 3.80 to 4.0">
+<div class="base"></div>${[['Cum laude',0,30,'var(--accent)'],['Magna',30,30,'var(--navy)'],['Summa',60,40,'var(--good)']].map(s=>`<div class="seg-b" style="left:${s[1]}%;width:${s[2]}%;background:${s[3]};opacity:.8"></div><span class="lb" style="left:${s[1]+s[2]/2}%">${s[0]}</span>`).join('')}
+${[['3.50',0],['3.65',30],['3.80',60],['4.00',100]].map(m=>`<span class="mk" style="left:${m[1]}%">${m[0]}</span>`).join('')}</div>
+<p class="small"><b>Dean's Honor List</b> (each Fall/Spring): full-time, semester GPA ≥ 3.5, no failing or incomplete grades, no probation, no disciplinary action.</p>`)}
+</div>
+${card('grade-rules','Grade-related rules',CAT,`<div class="grid g3 small">
+<div>${ul(['<b>Incomplete (I):</b> beyond your control, ≥ 60% of work done, request form. Converts to F/FC if not resolved by the calendar deadline.','<b>Repeat:</b> courses below C may be repeated twice; highest grade counts.'])}</div>
+<div>${ul(['<b>Attendance:</b> missing one fifth of sessions means you are asked to drop; otherwise F/FC.','<b>Tardiness:</b> three late arrivals = one absence.'])}</div>
+<div>${ul(['<b>Change of major:</b> form before the calendar deadline; old-major courses not needed can be dropped from the GPA. Fee $20 same faculty, $25 other faculty.','<b>Change of grade:</b> only for recording or calculation error.'])}</div></div>`)}`;
+
+/* ===== FEES ===== */
+V.fees=`
+<div class="vhead"><span class="eyebrow">Students · Catalogue</span><h2>Fees and financial aid · 2025–2026</h2><p>Refunds apply to tuition only. Other fees are never refunded.</p></div>
+<div class="grid g2">
+<section class="card" id="estimator" data-title="Semester cost estimator"><div class="card-h"><h3>Semester cost estimator</h3><span class="chip">Estimate only</span></div>
+<div class="seg" id="lvlSeg"><button aria-pressed="true" data-lvl="ug">Undergraduate · $220/cr</button><button aria-pressed="false" data-lvl="gr">Graduate · $315/cr</button></div>
+<div class="field"><label for="cr">Credits this semester: <span class="mono" id="crOut">15</span></label><input type="range" id="cr" min="1" max="18" value="15"></div>
+<div style="display:flex;flex-direction:column;gap:2px">
+<label class="toggle"><input type="checkbox" id="dSib2"> Sibling discount, 2 siblings enrolled (10%)</label>
+<label class="toggle"><input type="checkbox" id="dSib3"> Sibling discount, 3 siblings enrolled (20%)</label>
+<label class="toggle"><input type="checkbox" id="dAth"> Athletic discount, university team (10%)</label>
+<label class="toggle"><input type="checkbox" id="dNssf" checked> Include NSSF annual fee ($60, Lebanese students not covered by a parent)</label></div>
+<div id="estOut"></div>
+<p class="small muted">Discounts apply to tuition only. Students registered for only 12 credits are not eligible for financial aid but may pay in instalments.</p></section>
+${card('fee-table','Fee schedule',CAT,`<div class="tbl-wrap"><table><tbody>
+${[['Undergraduate credit','$220'],['Graduate credit','$315'],['Registration, per semester','$400'],['Activities, yearbook, technology, internet & library, per semester','$250'],['NSSF, per year (when applicable)','$60 / LBP 5.4M'],['Application & admission (incl. placement)','$50'],['Graduation','$300'],['Final exam make-up (no valid reason, if approved)','$100'],['Late payment','10% of balance'],['Reactivation (left up to 2 years)','$100'],['Readmission (left more than 2 years)','$400'],['Change of major: same / other faculty','$20 / $25'],['Petition','$10'],['Transcript','$20'],['Certificate / attestation','$10'],['Diploma duplicate · courier shipping','$100 · $50'],['Cap & gown deposit (refund $75)','$100'],['Alumni ID card','$10']].map(r=>`<tr><td>${r[0]}</td><td class="num">${r[1]}</td></tr>`).join('')}
+</tbody></table></div>`)}
+</div>
+${card('refund','Withdrawal refund timeline (Fall and Spring)',CAT,`<div class="scale">${[['Before classes begin',100],['During week 1 of classes',75],['During week 2 of classes',50],['After week 2, or any summer withdrawal',0]].map(r=>`<div class="scale-row" style="grid-template-columns:minmax(120px,240px) minmax(0,1fr) 48px"><span class="small">${r[0]}</span><div class="bar"><i style="width:${Math.max(r[1],1)}%;background:${r[1]?'var(--good)':'var(--bad)'}"></i></div><span class="mono">${r[1]}%</span></div>`).join('')}</div>
+<p class="small muted">For a justifiable reason, after registration. Withdrawing from individual courses (W) is never refunded.</p>`)}
+<div class="grid g2">
+${card('aid-types','Types of financial aid',CAT,`<div class="tbl-wrap"><table><tbody>
+${[['Standard financial aid','Working students with no time for work-study; students who lose a parent'],['Work-study','Students on the aid list; hours set by the committee, timesheets monthly'],['President Grant','At the President\'s discretion'],['Sibling','10% each; 20% each for three siblings'],['Athletic','10% for official team members'],['Corporate','Per agreement with an institution'],['Staff','Family 25%; children of staff 100%'],['Scholarships','High GPA, from remaining aid budget'],['Designated grant','Criteria set by the donor']].map(r=>`<tr><td><b>${r[0]}</b></td><td class="small">${r[1]}</td></tr>`).join('')}</tbody></table></div>`)}
+${card('aid-elig','Keeping your aid',CAT,`${ul(['Cumulative GPA ≥ <b>2.4</b> (new students: need-based for one year; GPA applies after the first semester).','Pass <b>15 or more credits</b> each semester.','No disciplinary action.','No outstanding balance at semester end.','Total aid from AUT and outside sources cannot exceed tuition; declare outside aid in writing.'],'clean check')}
+<p class="small muted">Granted for one academic year (October to June); renew by re-applying. Appeals go to the University Council.</p>`)}
+</div>
+${card('aid-steps','Financial aid application',CAT,timeline('aid',[
+ {t:'Get the form',who:'Financial Aid Office',d:'Pick up the application. New students submit through the Office of Admissions.'},
+ {t:'Complete & sign',who:'Student + parent/guardian',d:'Fill accurately; both sign. Attach official documents proving the information.'},
+ {t:'Submit by deadline',who:'Student',d:'Deadline is announced on aut.edu. Misleading information leads to rejection or repayment.'},
+ {t:'Interview',who:'Financial Aid Office',d:'Interview with the student and parents or guardian.'},
+ {t:'Council decision',who:'Financial Aid Council',d:'The council (appointed 1 June to 31 May) allocates the annual budget. You are informed once decided.'},
+ {t:'Renew yearly',who:'Student',d:'Aid runs October to June and must be re-applied for while eligibility holds.'}
+],{label:'Financial aid steps'}))}`;
+
+/* ===== SERVICES ===== */
+V.services=`
+<div class="vhead"><span class="eyebrow">Students · Catalogue</span><h2>Services and procedures</h2><p>Step-by-step routes for the requests students make most, followed by the services on campus.</p></div>
+${card('diploma','Collecting your diploma',CAT,timeline('dip',[
+ {t:'Request form',who:'Graduate',d:'Complete the "Request to Obtain Diploma" form with ID. A designee needs a copy of your ID and your signed authorisation.'},
+ {t:'Clear dues',who:'Business Office',d:'Clear any outstanding item at your campus Business Office.'},
+ {t:'Library clearance',who:'Library + Business Office',d:'Get both signatures on the form.'},
+ {t:'Receive diploma',who:'Registrar Office',d:'Return the signed form; the Registrar hands over the diploma and signs the form.'},
+ {t:'Alumni card',who:'Student Affairs',opt:1,d:'Swap your student ID for an Alumni card ($10).'},
+ {t:'Alumni form',who:'Graduate',d:'Fill in the Alumni Association Form.'},
+ {t:'Exit survey',who:'Graduate',d:'Complete the Graduate Exit Survey; the original form is filed at the Registrar.'}
+],{label:'Diploma steps'}))}
+${card('illness','Absence because of illness',CAT,timeline('ill',[
+ {t:'See the physician',who:'Student',d:'Consult the university physician (office AG108), who may issue a medical report. Or bring a report from your own doctor.'},
+ {t:'Submit within 2 days',who:'Student',when:'≤ 2 business days',d:'Outside reports go to the university physician (AG108) or via Student Affairs (AD201) within two business days, or they may be rejected.'},
+ {t:'Physician approves',who:'University physician',d:'A copy of the approved report goes to your Dean.'},
+ {t:'Show instructors',who:'Student',d:'Present the original approved report to each instructor.'},
+ {t:'Make-up arranged',who:'Instructor',d:'The instructor arranges make-up work or exams. Reports not approved by the physician are not honoured.'}
+],{label:'Illness absence steps'}))}
+<div class="grid g2">
+${card('withdraw','Dropping and withdrawing',CAT,`<div class="tbl-wrap"><table><thead><tr><th>Action</th><th>When</th><th>Result</th></tr></thead><tbody>
+<tr><td><b>Drop / add</b></td><td>Drop & add period only</td><td>No record; no adding afterwards</td></tr>
+<tr><td><b>Withdraw (W)</b></td><td>Until the calendar withdrawal deadline</td><td>W on transcript, no refund</td></tr>
+<tr><td><b>Administrative withdrawal (AW)</b></td><td>Form before the last day of classes</td><td>All courses AW; supporting documents needed</td></tr>
+<tr><td><b>Leave the university</b></td><td>Up to 2 years away</td><td>Reactivation form ($100), 2 weeks before term</td></tr>
+<tr><td><b>Away more than 2 years</b></td><td>Any time</td><td>Readmission application ($400)</td></tr></tbody></table></div>`)}
+${card('quick-svc','Turnaround times',CAT,`<div class="scale">${[['Placement result (SMS)','48 h',20],['Transcript','72 h',30],['Petition decision','3 working days',35],['Conduct investigation starts','5 working days',50],['Medical report deadline','2 business days',20]].map(r=>`<div class="scale-row" style="grid-template-columns:minmax(120px,190px) minmax(0,1fr) 110px"><span class="small">${r[0]}</span><div class="bar"><i style="width:${r[2]}%;background:var(--accent)"></i></div><span class="mono small">${r[1]}</span></div>`).join('')}</div>`)}
+</div>
+${card('campus','Campus services',CAT,`<div class="grid g3 small">
+<div>${ul(['<b>Computer labs & portal</b> (SIS / Power Campus); IT short courses each semester.','<b>Writing Assistance Center</b> in the English Department, open to all students.','<b>Free tutoring</b> in English and Mathematics through the Student Success Office.'])}</div>
+<div>${ul(['<b>Library:</b> 2 books for 14 days, renewable once; $2 per day late. No phones, food or drink.','<b>Cafeteria</b> Mon–Fri 7:30–17:00.','<b>Parking</b> with a car sticker; bookstore and copy center.'])}</div>
+<div>${ul(['<b>Health:</b> 24-hour accident insurance; NSSF for Lebanese students; first aid via Student Affairs.','<b>Guidance & counseling</b>, career programs, clubs, International Students Program.','<b>Student Success:</b> Summer Orientation Program, Year-Long Program, Parent Participation Program.'])}</div></div>`)}`;
+
+/* ===== CONDUCT ===== */
+V.conduct=`
+<div class="vhead"><span class="eyebrow">Students · Catalogue</span><h2>Student code of conduct</h2><p>Academic violations are handled by the course instructor (the dean decides if Student Affairs is involved). Non-academic violations go to the Disciplinary Committee, or the Ethical Committee for severe cases.</p></div>
+<div class="grid g2">
+${card('sanctions','Sanction ladder',CAT,`<div class="ladder">${[['Warning','Oral or written, recorded. e.g. smoking in prohibited areas.','var(--info-soft)'],['Reprimand','Written disapproval. e.g. inadvertent plagiarism.','var(--accent-soft)'],["Dean's warning",'Written. Only two allowed across your time at AUT; may be petitioned off the transcript. e.g. plagiarism, harassment.','var(--warn)'],['Suspension','Fixed period, on the permanent record. Return only on Ethical Committee recommendation.','var(--bad)'],['Expulsion','Indefinite, on the permanent record. e.g. weapons, endangering public safety.','var(--ink)']].map(r=>`<div class="rung"><div class="lvl" style="background:${r[2]}"></div><div class="body"><b>${r[0]}</b><span class="small muted">${r[1]}</span></div></div>`).join('')}</div>`)}
+${card('cheating','If a student is caught cheating in an exam',CAT+' '+HB,timeline('cheat',[
+ {t:'ID recorded',who:'Proctor',d:'The proctor takes the student ID to record the incident.'},
+ {t:'Evidence attached',who:'Proctor',d:'Slips or objects used are attached to the report.'},
+ {t:'Exam may continue',who:'Proctor',d:'The student may finish. Refusing the ID, or a second offence, means leaving the room.'},
+ {t:'Report forwarded',who:'Head proctor',d:'Signed report goes to the instructor (catalogue) or chairperson and Disciplinary Committee (manual), with a copy to the dean.'}
+],{label:'Cheating procedure'}))}
+</div>
+<div class="grid g2">
+${card('appeal','Complaints and appeals',CAT,`${ul(['<b>Complaint:</b> in writing to any faculty member, chair or official, with details and evidence. Investigation normally starts within 5 working days. Good-faith reporters are protected.','<b>Appeal grounds:</b> procedural error · new evidence · unsupported conclusion · disproportionate sanction.','<b>Appeal to:</b> the dean (faculty decisions), the Disciplinary Committee or the Ethical Committee, whichever decided. The Ethical Committee decision is final; sanctions can go up, down or away.'])}`)}
+${card('rights','Student rights & the committee',CAT,`${ul(['Due process and a fair hearing','To know the allegations and see the evidence','To appeal','Confidentiality during investigations','Representation or accompaniment at hearings'],'clean check')}
+<p class="small muted"><b>Faculty Disciplinary Committee:</b> Dean (chair), one chairperson, one faculty member, a Student Affairs member, one student representative. Records kept up to 5 years by Student Affairs.</p>`)}
+</div>
+${card('prohibited','Prohibited conduct',CAT,`<div style="display:flex;flex-wrap:wrap;gap:6px">${['Alcohol and/or drugs','Bribery','Collusion','Damage to property','Discrimination / harassment','Disruption','Failure to comply','Harm to persons','Invasion of privacy','Misleading information','Theft','Violation of law or rules','Weapons'].map(x=>`<span class="chip">${x}</span>`).join('')}</div>`)}`;
+
+/* ===== FACULTY CAREER ===== */
+function yearBar(title,total,segs,marks){
+  return `<div style="display:flex;flex-direction:column;gap:4px"><span class="small"><b>${title}</b></span>
+  <div class="ruler" style="height:58px" role="img" aria-label="${esc(title)} timeline over ${total} years"><div class="base"></div>
+  ${segs.map(s=>`<div class="seg-b" style="left:${(s[0]-1)/total*100}%;width:${(s[1]-s[0]+1)/total*100}%;background:${s[2]};opacity:.85"></div>`).join('')}
+  ${marks.map(m=>`<span class="mk" style="left:${(m[0]-.5)/total*100}%">${m[1]}</span>`).join('')}
+  ${Array.from({length:total},(_,i)=>`<span class="lb" style="left:${(i+.5)/total*100}%">Y${i+1}</span>`).join('')}</div></div>`;
+}
+V.faculty=`
+<div class="vhead"><span class="eyebrow">Faculty · Manual</span><h2>Faculty career: appointment, promotion and leave</h2><p>Personnel deliberations are strictly confidential at every level.</p></div>
+${card('promo','Promotion clock by rank',HB,`
+${yearBar('Assistant professor',8,[[1,5,'var(--navy)'],[6,7,'var(--accent)'],[8,8,'var(--bad)']],[[6,'30 Jun: prepare file'],[8,'Terminal']])}
+${yearBar('Associate professor',11,[[1,6,'var(--navy)'],[7,10,'var(--accent)'],[11,11,'var(--bad)']],[[7,'Apply'],[8,'30 Jun notice'],[11,'Terminal']])}
+<div class="grid g3 small">
+<div>${ul(['<b>Assistant:</b> initial 2-year appointment, renewed every two years; must be promoted by end of year 7.'])}</div>
+<div>${ul(['<b>Associate:</b> apply by the start of year 7; promoted by end of year 10.'])}</div>
+<div>${ul(['<b>Professor:</b> 7-year initial term, renewable for 3, 5 or 7 years. Promotion to full professor by the BOT.'])}</div></div>
+<p class="small muted">The clock can stop for serious health, humanitarian reasons, maternity or heavy administrative duties (Dean recommends, Provost approves). Leaves count as service. Unsuccessful candidates may resubmit after one year.</p>`)}
+${card('promo-route','Promotion file route',HB,timeline('promo',[
+ {t:'Candidate applies',who:'Faculty member',d:'Submits the promotion file (CV, publications, teaching portfolio).'},
+ {t:'Department vote',who:'Equal/higher-rank faculty',d:'Special meeting, secret ballot; the candidate leaves the room. Chairperson does not vote but writes a separate opinion.'},
+ {t:'Dean',who:'Dean',d:'Receives minutes and the chair\'s input, adds own recommendation.'},
+ {t:'Provost',who:'Provost',d:'Reviews and forwards with input.'},
+ {t:'Decision',who:'President · BOT for full professor',d:'President decides; promotion to full professor is made by the Board of Trustees.'}
+],{label:'Promotion route'}))}
+<div class="grid g3">
+${card('crit-teach','Teaching criteria',HB,ul(['Course outcomes achieved and student evaluations','Up-to-date technology and innovative pedagogy','Ethics and sustainability in content','Supervising theses and projects','Office hours, teaching awards','<b>Evidence:</b> evaluations, exit interviews, class visits, teaching portfolio']))}
+${card('crit-res','Research criteria',HB,ul(['High-impact refereed journals and conferences','Books, monographs, juried creative work','Citations and interdisciplinary collaboration','Grant proposals, funded or not','Fellowships, awards, editing and reviewing']))}
+${card('crit-serv','Service criteria',HB,ul(['Committee work at all levels','Chairing departments or taskforces','Mentoring new faculty','Invited talks, organising conferences','Service to agencies, boards and the community']))}
+</div>
+${card('leave','Leave policies',HB,`<div class="tbl-wrap"><table><thead><tr><th>Leave</th><th>Who / when eligible</th><th>Length</th><th>Key condition</th></tr></thead><tbody>
+<tr><td><b>Annual</b></td><td>Regular full-time</td><td class="mono">30 days/yr</td><td>Deferral only with Dean approval, until 31 Dec of next year</td></tr>
+<tr><td><b>Paid research leave</b></td><td>Professorial ranks after 4 years; again after 3 more</td><td class="mono">1 semester</td><td>Written plan to Dean via chair ≥ 6 months before; return for 1 semester or repay</td></tr>
+<tr><td><b>Sick</b></td><td>&lt; 3 years service / ≥ 3 years</td><td class="mono">30 days / 1 sem.</td><td>Physician statement for more than 3 working days; not cumulative</td></tr>
+<tr><td><b>Maternity</b></td><td>All professorial ranks after 1 year</td><td class="mono">1 term relief</td><td>Before 1 year: 49 days paid</td></tr>
+<tr><td><b>Without pay</b></td><td>Not in first year (max 6 months exceptionally)</td><td class="mono">≤ 1 sem.</td><td>Dean recommends, Provost and President approve; 2 terms before the next one</td></tr>
+<tr><td><b>Home leave</b></td><td>Non-Lebanese professors after 4 years</td><td class="mono">1 month</td><td>Reappointed ≥ 2 more years; return for 1 year or repay</td></tr></tbody></table></div>
+<div class="callout">${ico('alert')}<span>Not back within <b>8 days</b> after a research leave or leave without pay, without approval, counts as ending the contract.</span></div>`)}
+<div class="grid g2">
+${card('research-leave','Research leave route',HB,timeline('rl',[
+ {t:'Plan to chair',who:'Faculty member',when:'≥ 6 months before',d:'Detailed scholarly plan, plus any outside remuneration or travel allowance.'},
+ {t:'Dean decides',who:'Dean',d:'Approves or rejects after the chair\'s recommendation.'},
+ {t:'Board of Deans',who:'Provost · President · BOD',d:'Only approved plans are forwarded for BOD consideration.'},
+ {t:'Final approval',who:'President',d:'Faculty member signs the terms and repayment agreement.'},
+ {t:'Report on return',who:'Faculty member',d:'Report to chair and Dean; complete at least one semester of service.'}
+],{label:'Research leave route'}))}
+${card('outside','Outside work and conflicts',HB,ul(['Outside professional activity: at most <b>1 day a week</b> (16 days per Fall/Spring term, 10 in summer), with the Dean\'s written approval.','Teaching at another institution needs the President\'s permission.','Declare affiliations with firms AUT deals with, including family, on appointment and when they change.','No partisan political activity on campus.','Grievances go to the President, who may appoint an ad-hoc committee (decision normally within one month + two weeks).']))}
+</div>`;
+
+/* ===== TEACHING ===== */
+V.teaching=`
+<div class="vhead"><span class="eyebrow">Faculty · Manual</span><h2>Teaching, advising and exams</h2><p>All campuses sit the same exam on the same day and time.</p></div>
+${card('exam-flow','Exam cycle, from questions to grade file',HB,timeline('exam',[
+ {t:'Questions to Dean\'s assistant',who:'Instructor',when:'Exam − 5 days',d:'Soft copy in absolute secrecy. The assistant prints for Halat and sends to the North and Akkar exam coordinators.'},
+ {t:'Proctor package',who:'Dean\'s office',when:'Exam − 2 days',d:'Head proctor receives proctor list, registrar roster, attendance sheet and misconduct sheet.'},
+ {t:'Student clearance',who:'Students · Business Office',when:'Exam − 2 days',d:'Students with unpaid dues cannot sit the final and receive FC until settled.'},
+ {t:'Exam day',who:'Head proctor (usually instructor)',when:'Exam day',d:'Sealed envelope, roster signed by each student, bags and phones outside, IDs checked.'},
+ {t:'Grades submitted',who:'Instructor',when:'+ 72 hours',d:'Submit to the Dean\'s office and stay available 72 hours after grades are announced.'},
+ {t:'Course Archive File',who:'Instructor',when:'+ 1 week',d:'Submit the CAF per Dean\'s office guidelines.'},
+ {t:'Grade petitions close',who:'Students',when:'+ 2 weeks',d:'No change of grade after this deadline (manual). Missed final: excuse within 1 week; make-up within 1 month of next term.'}
+],{label:'Exam cycle'}))}
+<div class="grid g2">
+${card('grade-dist','Suggested course grade distribution',HB,`<div class="donut-wrap">
+<svg width="160" height="160" viewBox="0 0 42 42" role="img" aria-label="Final exam 30, projects 25, midterm 20, second test 15, first test 10 percent">
+${(()=>{const d=[['Final exam',30,'var(--navy)'],['Projects & assignments',25,'var(--accent)'],['Midterm',20,'var(--good)'],['Second test',15,'var(--warn)'],['First test',10,'var(--ink-3)']];let o=25;return d.map(x=>{const s=`<circle cx="21" cy="21" r="15.915" fill="none" stroke="${x[2]}" stroke-width="6" stroke-dasharray="${x[1]-.6} ${100-x[1]+.6}" stroke-dashoffset="${o}"/>`;o-=x[1];return s}).join('')+`<text x="21" y="22.5" text-anchor="middle" font-size="5" fill="var(--ink)" font-family="IBM Plex Mono, monospace">100%</text>`})()}
+</svg>
+<div class="legend">${[['Final exam',30,'var(--navy)'],['Projects, applications, assignments (≥ 2)',25,'var(--accent)'],['Midterm',20,'var(--good)'],['Second test',15,'var(--warn)'],['First test',10,'var(--ink-3)']].map(x=>`<span><i style="background:${x[2]}"></i><span class="mono">${x[1]}%</span> ${x[0]}</span>`).join('')}</div></div>
+<p class="small muted">3–4 solid exams and at least 2 other graded activities per course.</p>`)}
+${card('ft-duties','Full-time faculty load and duties',HB,ul(['Teach <b>12–15 credits</b> per semester; advise students; supervise internships, capstones and senior projects.','On campus 5 days a week (adjunct full-time: 3 full days, including Monday and Thursday).','At least <b>one refereed output every two years</b>.','Teach at any campus when asked; non-Halat faculty come to Halat up to 5 times a semester.','<b>6 months\' notice</b> to end a contract, with last day after grade submission.','New faculty: two-day orientation and, on request, one course release (soft start).']))}
+</div>
+<div class="grid g3">
+${card('office-hours','Office hours & classes',HB,ul(['At least <b>3 hours a week</b>, between 8:00 and 17:00.','Post them on the office door and on Moodle.','Missed classes: inform the chair and Dean; always make them up.','Syllabus to students in week 1; it is a contract.']))}
+${card('attendance','Student attendance (faculty view)',HB,ul(['Above 20% absence (6 sessions of 90 minutes in a 3-credit course) the instructor may withdraw the student; no refund.','AW given by the chair on the instructor\'s request with Dean approval.','Absence alone is not a reason to fail a student.','Late work accepted only if agreed in advance.']))}
+${card('books','Book orders & course file',HB,`<div class="scale">${[['Fall term','by May'],['Spring term','by Nov.'],['Summer term','by March']].map(r=>`<div class="sum-line"><span>${r[0]}</span><span class="mono">${r[1]}</span></div>`).join('')}</div>
+<p class="small muted">Course file: outline as taught, textbook, notes, assignments with solutions, grade list with mean and SD, and final exam papers scoring highest, lowest and median.</p>`)}
+</div>
+<div class="grid g2">
+${card('advising','Advisor checklist',HB,ul(['Course selection each semester','Schedule changes before and during drop & add','Answer questions; refer to aid, counseling, study-skills services','Monitor performance; follow up students absent over a week','Check graduation requirements','Major/minor choice'],'clean check'))}
+${card('coordinator','Academic coordinator responsibilities',HB,ul(['Advising for the whole program; retention is shared with the Dean.','Two-semester tentative course list, updated before each registration; no more than ~10% deviation from the catalogue.','Assign teaching loads with the Dean.','Internships, guest speakers, community workshops.','End-of-semester report to the Dean. Teaching limited to 4 courses.']))}
+</div>`;
+
+/* ===== GOVERNANCE ===== */
+const COMM=[
+ ['University Council','President (chair), VP Academic Affairs, Deans, Director of Student Affairs','Monthly. Appointments, working hours, programs, budget review, bylaws, discipline of staff. Quorum two-thirds.'],
+ ['Board of Deans','Provost, Deans, campus directors, English prep director, Registrar, Systems Manager','Principal academic authority: programs, course offerings, grade disputes, degree candidates, academic calendar, admission and aid policies.'],
+ ['University Admissions Committee','Provost (chair), Admissions Director, one member per Faculty, one student','Admission policies, hardship criteria, interpreting regulations.'],
+ ['University Disciplinary Committee','One elected rep per Faculty, Deans (rotating chair), Student Affairs Coordinator, one student','Student violations and appeals.'],
+ ['Academic Development Committee','Provost, one elected member per Faculty (2 years)','New programs, evaluation criteria, faculty loads.'],
+ ['University Research Committee','Dean of Research (chair), one elected member per Faculty','Research policy, grants, ethics, IP, bi-annual research report.'],
+ ['Student Affairs & Financial Aid Committee','Dean/Director of Student Affairs (chair), one rep per Faculty, one student','Student life policy, scholarship allocation and petitions.'],
+ ['University Library Committee','Provost, elected faculty, Librarian, one student','Currently not active.']
+];
+V.governance=`
+<div class="vhead"><span class="eyebrow">Faculty · Manual</span><h2>Governance and who decides</h2><p>The Dean reports to the Provost, is appointed by the BOT for a renewable 3-year term, and sits on the Board of Deans and the University Council.</p></div>
+${card('committees','Standing committees',HB,`<div style="display:flex;flex-direction:column;gap:8px">${COMM.map((c,i)=>`<details class="acc"${i<2?' open':''}><summary>${c[0]}</summary><div class="acc-b small"><p><b>Members:</b> ${c[1]}</p><p class="muted">${c[2]}</p></div></details>`).join('')}</div>`)}
+<div class="grid g2">
+${card('dean-duties','Dean: duties at a glance',HB,ul(['Executes university policy and faculty enactments; strategic positioning and resources.','Develops programs, curricula, personnel, students and facilities.','Faculty budget proposal and annual report to Provost and President.','Appoints committees and, after consultation, department chairs.','Chairs Faculty meetings: at least 3 per regular term, agenda emailed 4 working days ahead.','Fund-raising with the Office of Fundraising.']))}
+${card('chair-duties','Chairperson: duties at a glance',HB,ul(['Administers the unit; teaching schedule with the Registrar.','Appoints student advisors.','Department budget and catalogue descriptions.','Personnel recommendations to the Dean.','<b>Bi-weekly report</b> to the Dean.','Annual written reviews of all academic and non-academic staff, discussed face to face.','Department meets at least monthly; minutes to the Dean.']))}
+</div>
+${card('decides','Who approves what',HB,`<div class="tbl-wrap"><table><thead><tr><th>Decision</th><th>Recommends</th><th>Approves</th></tr></thead><tbody>
+${[['Assistant / associate professor appointment','Chairperson','Dean'],['Professor appointment','President (after Dean & Provost)','Board of Trustees'],['Visiting appointment','Department, chair, Dean','Provost'],['Part-time appointment (1 semester)','Department','Dean (after Provost)'],['Reappointment, same rank','Department, Dean','Provost'],['Change of status on reappointment','Provost','President'],['Department chair','Full-time faculty, Provost','Dean'],['Paid research leave','Chair, Dean, BOD','President'],['Leave without pay','Dean','Provost & President'],['Outside professional work','Department chair','Dean (written)'],['External research grant application','—','Office of the Provost']].map(r=>`<tr><td>${r[0]}</td><td class="small">${r[1]}</td><td><b>${r[2]}</b></td></tr>`).join('')}</tbody></table></div>`)}`;
+
+/* ===== DIFFERENCES ===== */
+const DIFFS=[
+ ['Attendance limit','Missing one fifth of sessions: student is asked to drop; otherwise F/FC.','Over 20% (6 × 90-min sessions): instructor may withdraw the student; AW given at the 6th absence.'],
+ ["Dean's warnings","Two dean's warnings in the same academic year: dropped. Code of conduct: only two allowed across the whole pathway.","Two in the same term, or three in total: dropped from the Faculty."],
+ ['Meaning of "AW"','Administrative Withdraw: whole semester, special circumstances.','Used for both Absence Withdrawal (attendance) and Academic Withdrawal (whole semester).'],
+ ['Change of grade deadline','Instructor corrections within 2 weeks of reporting; form must reach Registrar within 8 weeks of the following semester.','Petitions within 2 weeks after the exam; no change after that.'],
+ ['Cheating report route','Head proctor report goes to the course instructor, copy to the dean.','Report goes to the chairperson and then the Disciplinary Committee.'],
+ ['Probation table','Last row reads "Probation II, cumulative > 2.0, semester < 2.0 → suspend", which conflicts with the row above (cumulative > 2.0 → good standing). Likely a typo for "< 2.0".','After reactivation, students on probation stay one term, then strict probation, then dropped.'],
+ ['Faculty name','Faculty of Applied Sciences & Technology (FAST).','Faculty of Applied Sciences (FAS); BBA list includes Economics, missing from the catalogue.']
+];
+V.differences=`
+<div class="vhead"><span class="eyebrow">Check before applying a rule</span><h2>Where the two documents disagree</h2><p>The Faculty Manual is from 2023–2024 and the Catalogue from 2025–2026. Where they conflict, the manual itself says university policy takes precedence, so confirm with the Registrar or Provost before acting.</p></div>
+${DIFFS.map((d,i)=>`<section class="card" id="diff-${i}" data-title="${esc(d[0])}"><div class="card-h"><h3>${d[0]}</h3><span class="chip warn">Inconsistent</span></div>
+<div class="diff"><div><span class="eyebrow">Catalogue 2025–26</span><span class="small">${d[1]}</span></div><div><span class="eyebrow">Faculty Manual 2023–24</span><span class="small">${d[2]}</span></div></div></section>`).join('')}`;
+
+/* ---------- render ---------- */
+const main=document.getElementById('main'), rail=document.getElementById('rail');
+let lastGrp='';
+rail.innerHTML=VIEWS.map(v=>{let g='';if(v.grp!==lastGrp){g=`<span class="eyebrow grp">${v.grp}</span>`;lastGrp=v.grp}return g+`<a href="#${v.id}" data-view="${v.id}">${ico(v.icon)}<span>${v.name}</span></a>`}).join('')+
+ `<div class="src-note">Sources: AUT Catalogue 2025–2026 and AUT Faculty Manual 2023–2024. Always confirm deadlines in the current academic calendar.</div>`;
+main.innerHTML=VIEWS.map(v=>`<div class="view" id="view-${v.id}" data-name="${v.name}" hidden>${V[v.id]}</div>`).join('');
+Object.keys(TL).forEach(id=>tlShow(id,0));
+
+document.addEventListener('click',e=>{
+  const n=e.target.closest('[data-tl]'); if(n){tlShow(n.dataset.tl,+n.dataset.k);return}
+  const b=e.target.closest('[data-tlnav]'); if(b){const id=b.dataset.tlnav;tlShow(id,TL[id].i+(+b.dataset.d));return}
+});
+document.addEventListener('keydown',e=>{
+  const n=e.target.closest&&e.target.closest('[data-tl]'); if(!n) return;
+  if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.preventDefault();const k=+n.dataset.k+1;tlShow(n.dataset.tl,k);document.querySelector(`[data-tl="${n.dataset.tl}"][data-k="${Math.min(k,TL[n.dataset.tl].steps.length-1)}"]`).focus()}
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();const k=+n.dataset.k-1;tlShow(n.dataset.tl,k);document.querySelector(`[data-tl="${n.dataset.tl}"][data-k="${Math.max(k,0)}"]`).focus()}
+});
+
+/* pathway selector */
+function showPath(k){const p=PATHS[k];document.querySelectorAll('[data-path]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.path===k));
+  document.getElementById('pathBody').innerHTML=`<div><span class="eyebrow">Criteria</span>${ul(p.crit)}</div><div><span class="eyebrow">Documents to submit</span>${ul(p.docs,'clean check')}</div>`}
+document.getElementById('pathSeg').addEventListener('click',e=>{const b=e.target.closest('[data-path]');if(b)showPath(b.dataset.path)});
+showPath('soph');
+
+/* GPA calculator */
+const calcRows=document.getElementById('calcRows');
+function addRow(name='',cr=3,g='B'){const r=document.createElement('div');r.className='calc-row';const uid=Math.random().toString(36).slice(2,7);
+  r.innerHTML=`<div class="field"><label for="n${uid}">Course</label><input id="n${uid}" value="${esc(name)}" placeholder="Course code"></div>
+  <div class="field"><label for="c${uid}">Credits</label><input id="c${uid}" type="number" min="0" max="12" value="${cr}"></div>
+  <div class="field"><label for="g${uid}">Grade</label><select id="g${uid}">${GR.map(x=>`<option${x[0]===g?' selected':''}>${x[0]}</option>`).join('')}</select></div>
+  <button class="x" aria-label="Remove course">${ico('x',16)}</button>`;
+  calcRows.appendChild(r);calc()}
+function calc(){let pts=0,cr=0;calcRows.querySelectorAll('.calc-row').forEach(r=>{const c=parseFloat(r.querySelector('input[type=number]').value)||0;const g=GR.find(x=>x[0]===r.querySelector('select').value);pts+=c*g[1];cr+=c});
+  const out=document.getElementById('gpaOut'),msg=document.getElementById('gpaMsg'),pin=document.getElementById('gpaPin');
+  if(!cr){out.textContent='–';msg.textContent='Add courses to compute a GPA.';pin.style.left='0';return}
+  const gpa=pts/cr;out.textContent=gpa.toFixed(2);pin.style.left=(gpa/4*100)+'%';
+  msg.innerHTML=gpa<2?'<span class="chip bad">Below 2.0</span> As a cumulative GPA this places you on probation.':gpa<2.25?'<span class="chip warn">2.0–2.24</span> Good standing, but below the 2.25 needed to graduate.':gpa<3.5?'<span class="chip good">Good standing</span> Meets the cumulative graduation threshold (also need 2.50 in major).':'<span class="chip good">3.5+</span> Dean\'s List range for a semester GPA; cum laude range as a cumulative GPA.';
+  msg.innerHTML+=` <span class="muted">(${cr} credits)</span>`}
+calcRows.addEventListener('input',calc);calcRows.addEventListener('change',calc);
+calcRows.addEventListener('click',e=>{const x=e.target.closest('.x');if(x){x.parentElement.remove();calc()}});
+document.getElementById('addRow').onclick=()=>addRow();
+document.getElementById('clrRows').onclick=()=>{calcRows.innerHTML='';calc()};
+[['ENG 200',3,'B+'],['MAT 011',3,'C+'],['CSC 201',3,'A'],['HUM 318',3,'B'],['PED 201',1,'A']].forEach(r=>addRow(...r));
+
+/* Cost estimator */
+let lvl='ug';const fmt=n=>'$'+n.toLocaleString('en-US',{maximumFractionDigits:0});
+function est(){const c=+document.getElementById('cr').value;document.getElementById('crOut').textContent=c;
+  const rate=lvl==='ug'?220:315,tuition=c*rate;let disc=0;
+  if(document.getElementById('dSib3').checked)disc+=.2;else if(document.getElementById('dSib2').checked)disc+=.1;
+  if(document.getElementById('dAth').checked)disc+=.1;
+  const dAmt=tuition*disc,nssf=document.getElementById('dNssf').checked?60:0,total=tuition-dAmt+400+250+nssf;
+  document.getElementById('estOut').innerHTML=`<div class="sum-line"><span>Tuition (${c} × $${rate})</span><span class="mono">${fmt(tuition)}</span></div>
+  ${dAmt?`<div class="sum-line"><span>Discounts on tuition (${Math.round(disc*100)}%)</span><span class="mono">−${fmt(dAmt)}</span></div>`:''}
+  <div class="sum-line"><span>Registration</span><span class="mono">$400</span></div><div class="sum-line"><span>Activities, technology, library</span><span class="mono">$250</span></div>
+  ${nssf?'<div class="sum-line"><span>NSSF (annual, once a year)</span><span class="mono">$60</span></div>':''}
+  <div class="sum-line total"><span>Estimated semester total</span><span class="mono">${fmt(total)}</span></div>
+  ${c<12&&lvl==='ug'?'<p class="small"><span class="chip warn">Part-time</span> Under 12 credits: no enrolment certificate.</p>':''}`}
+document.getElementById('lvlSeg').addEventListener('click',e=>{const b=e.target.closest('[data-lvl]');if(!b)return;lvl=b.dataset.lvl;document.querySelectorAll('[data-lvl]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  const r=document.getElementById('cr');r.max=lvl==='ug'?18:12;if(+r.value>+r.max)r.value=r.max;est()});
+['cr','dSib2','dSib3','dAth','dNssf'].forEach(id=>document.getElementById(id).addEventListener('input',e=>{if(id==='dSib2'&&e.target.checked)document.getElementById('dSib3').checked=false;if(id==='dSib3'&&e.target.checked)document.getElementById('dSib2').checked=false;est()}));
+est();
+
+/* Routing */
+function route(){let v=(location.hash||'#overview').slice(1),anchor=null;
+  if(!VIEWS.find(x=>x.id===v)){const el=document.getElementById(v);const pv=el&&el.closest('.view');if(pv){anchor=v;v=pv.id.slice(5)}else v='overview'}
+  document.querySelectorAll('.view').forEach(x=>x.hidden=x.id!=='view-'+v);
+  document.querySelectorAll('[data-view]').forEach(a=>{if(a.dataset.view===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  const t=anchor&&document.getElementById(anchor);
+  if(t){requestAnimationFrame(()=>{t.scrollIntoView({behavior:'smooth',block:'start'});t.classList.remove('flash');void t.offsetWidth;t.classList.add('flash')})}else window.scrollTo(0,0)}
+addEventListener('hashchange',route);
+/* same-hash clicks re-run routing so the target flashes again */
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a&&a.getAttribute('href')===location.hash)setTimeout(route,0)});
+route();
+
+/* Search */
+const q=document.getElementById('q'),res=document.getElementById('results');
+const cards=[...document.querySelectorAll('.card[id]')].map(c=>({id:c.id,title:c.dataset.title||c.querySelector('h3')?.textContent||'',view:c.closest('.view'),text:c.textContent.toLowerCase()}));
+q.addEventListener('input',()=>{const s=q.value.trim().toLowerCase();if(s.length<2){res.hidden=true;return}
+  const terms=s.split(/\s+/);const hits=cards.map(c=>{let sc=0;for(const t of terms){if(!c.text.includes(t))return null;sc+=(c.title.toLowerCase().includes(t)?5:0)+c.text.split(t).length-1}return{...c,sc}}).filter(Boolean).sort((a,b)=>b.sc-a.sc).slice(0,10);
+  res.innerHTML=hits.length?hits.map(h=>{const i=h.text.indexOf(terms[0]);const snip=h.text.slice(Math.max(0,i-40),i+80).replace(/\s+/g,' ');
+    return `<button data-go="${h.view.id.slice(5)}#${h.id}"><b>${esc(h.title)}</b><small>${esc(h.view.dataset.name)} · …${esc(snip)}…</small></button>`}).join(''):`<div class="none">No match for “${esc(s)}”. Try a single word such as refund, leave or GPA.</div>`;
+  res.hidden=false});
+res.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const an=b.dataset.go.split('#')[1];res.hidden=true;q.value='';
+  if(location.hash==='#'+an)route();else location.hash=an});
+q.addEventListener('keydown',e=>{if(e.key==='Escape'){res.hidden=true;q.blur()}if(e.key==='ArrowDown'){const f=res.querySelector('button');if(f){e.preventDefault();f.focus()}}});
+document.addEventListener('click',e=>{if(!e.target.closest('.search'))res.hidden=true});
+</script>
+
+
+
+</body></html>
